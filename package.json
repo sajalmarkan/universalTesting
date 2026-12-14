@@ -1,0 +1,27 @@
+{
+  "name": "universal-website-qa-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "start:once": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "install:browser": "playwright install chromium",
+    "reset-password": "node scripts/reset-password.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "docx": "^9.16.1",
+    "dotenv": "^16.4.7",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "jszip": "^3.10.2",
+    "mysql2": "^3.26.6",
+    "nodemailer": "^10.6.7",
+    "openai": "^5.20.0",
+    "pdfjs-dist": "^6.5.438",
+    "playwright": "^1.56.1",
+    "zod": "^3.24.2"
+  }
+}

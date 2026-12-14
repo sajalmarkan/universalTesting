@@ -1,0 +1,194 @@
+/* Colours, background and type of every page (testing, sign-in, My account, Admin). Loaded last, so it decides.
+   Light is the base; dark applies when chosen with the sun/moon button or by the computer's own setting. */
+:root{
+  --bg:#f7f5fd;--bg-pic:url("bg-aurora-light.svg");--surface:#fff;--wash:#f1eefa;--hover:#f7f5fd;--ink:#17152b;--muted:#55527a;--line:#e0dcf0;--field:#8c88ad;
+  --accent:#6d28d9;--accent-dark:#5b21b6;--accent-soft:#efe9fe;--accent-fill:#6d28d9;--on-accent:#fff;--ring:#6d28d933;
+  --good:#15803d;--good-soft:#eaf7ef;--bad:#b42318;--bad-soft:#fdf0ef;--warn:#b54708;--warn-soft:#fff6e0;
+  --shadow:0 1px 2px #17152b0a,0 10px 30px #6d28d914;--dock:0 10px 34px #17152b24,0 2px 6px #17152b12;--bar:#ffffffd1;
+  --card:#ffffffe6;--card-line:#ffffff;--field-bg:#fff;
+  --cta:linear-gradient(135deg,#7c3aed,#db2777);--cta-hover:linear-gradient(135deg,#6d28d9,#be185d);--glow:none;
+  font-size:15px;
+}
+:root[data-theme="dark"]{
+  --bg:#0a0c18;--bg-pic:url("bg-aurora.svg");--surface:#171a2e;--wash:#20243d;--hover:#1c2036;--ink:#eeeffb;--muted:#a9aecb;--line:#2d3250;--field:#646b90;
+  --accent:#b9a5ff;--accent-dark:#d2c5ff;--accent-soft:#2a2152;--accent-fill:#7c3aed;--on-accent:#fff;--ring:#a78bfa40;
+  --good:#4ade80;--good-soft:#12291d;--bad:#ff8a80;--bad-soft:#2f1718;--warn:#fbbf24;--warn-soft:#2e2411;
+  --shadow:0 12px 36px #00000047;--dock:0 10px 34px #000000a6;--bar:#0b0d1bc7;
+  --card:#14172ad1;--card-line:#ffffff12;--field-bg:#0c0e1cb8;
+  --cta:linear-gradient(135deg,#7c3aed,#db2777);--cta-hover:linear-gradient(135deg,#8b5cf6,#ec4899);--glow:none;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0a0c18;--bg-pic:url("bg-aurora.svg");--surface:#171a2e;--wash:#20243d;--hover:#1c2036;--ink:#eeeffb;--muted:#a9aecb;--line:#2d3250;--field:#646b90;
+  --accent:#b9a5ff;--accent-dark:#d2c5ff;--accent-soft:#2a2152;--accent-fill:#7c3aed;--on-accent:#fff;--ring:#a78bfa40;
+  --good:#4ade80;--good-soft:#12291d;--bad:#ff8a80;--bad-soft:#2f1718;--warn:#fbbf24;--warn-soft:#2e2411;
+  --shadow:0 12px 36px #00000047;--dock:0 10px 34px #000000a6;--bar:#0b0d1bc7;
+  --card:#14172ad1;--card-line:#ffffff12;--field-bg:#0c0e1cb8;
+  --cta:linear-gradient(135deg,#7c3aed,#db2777);--cta-hover:linear-gradient(135deg,#8b5cf6,#ec4899);--glow:none;
+}}
+
+/* the background picture: an aurora that stays still while the page scrolls */
+body::before{background:var(--bg) var(--bg-pic) center/cover no-repeat}
+
+/* one look for every card: frosted glass over the picture, a hairline edge, no heavy frame */
+.card{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:16px}
+.top{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+
+/* the gradient is kept for what matters: the main button and the logo */
+a{text-underline-offset:3px}
+
+/* ---- testing page ---- */
+/* type and spacing: one size for text, one for hints, the same gaps everywhere */
+.intro h1{font-size:1.35rem}
+.muted{font-size:.9rem}
+.layout form > section.card{padding:0 0 20px}
+.layout form > section.card > *{margin-left:20px;margin-right:20px}
+.layout form > section.card > .card-head{margin:0;padding:18px 20px 8px;gap:12px;background:none}
+.layout form > section.card > .shared-intro{margin:-6px 20px 12px 60px;font-size:.88rem}
+.layout form > section.card:focus-within{border-color:var(--ring);box-shadow:var(--shadow)}
+
+/* fewer boxes: the number is a quiet badge, notes and tick rows are plain lines */
+.layout form .card-head .num,.steps-mode form > section .card-head .num{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);box-shadow:none;font-size:.88rem}
+.layout form .card-head .num.ok{background:var(--good-soft);color:var(--good);border:0}
+.callout{background:none;border-left:2px solid var(--line);border-radius:0;padding:2px 0 2px 12px;margin-top:12px;margin-bottom:12px}
+.layout form label.option{border:0!important;border-radius:10px;padding:9px 10px;margin:2px -10px 0;background:none}
+.layout form label.option:hover{background:var(--hover)}
+.layout form label.option:has(input:checked){background:none}
+.layout form label.option:has(input:checked):hover{background:var(--hover)}
+.layout form label.option input[type=checkbox]{width:20px;height:20px;border-radius:6px;border-width:1.5px}
+.layout form label.option input[type=checkbox]:checked{background:var(--accent-fill);border-color:var(--accent-fill)}
+.layout form label.option input[type=checkbox]:checked::after{left:6px;top:2px;border-color:#fff}
+.layout form h3.group{margin:18px 0 4px}
+details.more summary{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 4px;margin-top:12px}
+details.more summary:hover{border-color:var(--line);border-top-color:var(--line)}
+.ai-pick-other input:checked,.switch input:checked{background:var(--accent-fill);border-color:var(--accent-fill)}
+.ai-pick-other input:checked::after,.switch input:checked::after{background:#fff}
+
+/* the steps: a line of numbered names instead of four pills */
+.wsteps{gap:0;align-items:center}
+.wsteps li{display:flex;align-items:center}
+.wsteps li+li::before{content:"";width:22px;height:1px;background:var(--field);opacity:.6;margin:0 2px}
+.wstep,.wstep:hover{background:none;border:0;box-shadow:none;border-radius:8px;min-height:36px;padding:4px 8px 4px 4px}
+.wstep:hover{color:var(--ink)}
+.wstep .wnum{background:var(--wash)}
+.wstep[aria-current="step"]{background:none;box-shadow:none;color:var(--ink)}
+.wstep[aria-current="step"] .wnum{background:var(--accent-fill);color:#fff}
+.wizard .wtoggle{font-size:.88rem}
+
+/* the result and the earlier runs sit under the form, where there is room for them */
+@media (min-width:1024px){
+  .layout > form,.layout > section.below{grid-column:1}
+  .layout > .side{grid-column:2;grid-row:1 / span 12}
+  .layout > section.below{margin:14px 0 0}
+}
+.layout > section.below{padding:18px 20px}
+.runlist{max-height:none;gap:0;margin-top:6px}
+.run{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:12px 2px}
+.run:first-child{border-top:0}
+.run:hover{border-color:var(--line)}
+@media (min-width:700px){.run{grid-template-columns:minmax(0,1fr) auto auto;gap:2px 16px;align-items:center}.run-meta{grid-column:1 / span 2;grid-row:2}.run-foot{grid-column:3;grid-row:1 / span 2;margin:0;justify-content:flex-end}.run-foot .bugs{margin-right:6px}}
+
+/* top bar: the AI chip never cuts its text into the arrow */
+.ai-menu summary.chip{display:block;position:relative;padding:7px 36px 7px 12px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35;min-height:0}
+.ai-menu summary.chip::before{display:inline-block;margin-right:8px;vertical-align:1px}
+.ai-menu summary.chip::after{position:absolute;right:13px;top:50%;margin:-6px 0 0}
+
+
+/* nothing shifts sideways when one page has a scrollbar and the next has none */
+html{scrollbar-gutter:stable}
+/* top bar: every item sits on one centre line (the two menus used to hang lower than the buttons) */
+.top .user-menu{margin:0;display:flex}
+.top details.user-menu{border:0;padding:0;background:none}
+
+/* what to test: three choices at the top of the page, not in the top bar */
+.top .brand{margin-right:auto}
+.intro{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px;padding:0;border:0;background:none;align-self:auto;order:0;flex-basis:auto}
+.kind,.kind:hover{display:flex;flex-direction:row;align-items:center;gap:12px;text-align:left;min-height:0;padding:10px 14px;border:1px solid var(--card-line);border-radius:14px;background:var(--card);color:var(--ink);font-size:1rem;line-height:1.3;white-space:normal;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.kind svg{flex:none;box-sizing:content-box;width:20px;height:20px;padding:9px;border-radius:11px;background:var(--wash);color:var(--muted)}
+.kind b{display:block;font-weight:700}
+.kind small{display:block;color:var(--muted);font-weight:500;font-size:.84rem}
+.kind:hover{border-color:var(--field)}
+.kind.on,.kind.on:hover{background:var(--card);color:var(--ink);border-color:var(--accent-fill);box-shadow:inset 0 0 0 1px var(--accent-fill)}
+.kind.on svg{background:var(--accent-fill);color:#fff}
+.kind:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:14px}
+@media (max-width:820px){.kinds{margin:0 0 12px;gap:8px}.kind,.kind:hover{padding:10px 12px}.kind small{display:none}}
+@media (max-width:640px){.kinds{gap:6px}.kind,.kind:hover{flex-direction:column;text-align:center;gap:6px;padding:10px 4px;font-size:.8rem}}
+
+/* what to test is one drop-down: it shows the chosen kind, and opens to the three */
+.kind-menu{position:relative;width:max-content;max-width:100%;margin:0 0 12px;border:0;padding:0;background:none}
+.kind-menu summary{list-style:none;display:flex;align-items:center;gap:12px;min-width:340px;padding:8px 16px 8px 10px;cursor:pointer;border:1px solid var(--card-line);border-radius:14px;background:var(--card);line-height:1.3;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.kind-menu summary::-webkit-details-marker{display:none}
+.kind-menu summary:hover,.kind-menu[open] summary{border-color:var(--accent-fill)}
+.kind-menu summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kind-menu summary::after{content:"";flex:none;margin:-4px 2px 0 auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.7}
+.kind-menu[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.kind-menu summary svg{flex:none;box-sizing:content-box;width:20px;height:20px;padding:9px;border-radius:11px;background:var(--accent-fill);color:#fff}
+.kind-menu summary b{display:block;font-weight:700}
+.kind-menu summary small{display:block;color:var(--muted);font-weight:500;font-size:.84rem}
+.kind-menu summary span{margin-right:10px}
+.kind-menu .kinds{position:absolute;left:0;top:calc(100% + 6px);z-index:20;grid-template-columns:1fr;gap:2px;margin:0;padding:6px;min-width:100%;width:max-content;max-width:calc(100vw - 28px);border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 18px 44px #00000040}
+.kind-menu .kind,.kind-menu .kind:hover,.kind-menu .kind.on,.kind-menu .kind.on:hover{flex-direction:row;text-align:left;gap:12px;font-size:1rem;padding:8px 12px 8px 8px;border:0;border-radius:10px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.kind-menu .kind small{display:block}
+.kind-menu .kind:hover{background:var(--wash)}
+.kind-menu .kind.on,.kind-menu .kind.on:hover{background:var(--accent-soft)}
+@media (max-width:640px){.kind-menu{width:100%}.kind-menu summary{min-width:0}}
+
+/* AI chooser in the top bar: a label and the AI in use on two short lines, with room for its arrow */
+.ai-menu summary.chip{display:flex;align-items:center;gap:10px;max-width:320px;min-height:40px;padding:4px 12px;border-radius:12px;line-height:1.2;overflow:visible;white-space:nowrap}
+.ai-menu summary.chip::before{display:block;flex:none;margin:0;width:9px;height:9px}
+.ai-now{display:grid;min-width:0}
+.ai-now small{color:var(--muted);font-size:.7rem;font-weight:600}
+.ai-now b{font-size:.9rem;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-menu summary.chip::after{content:"";position:static;flex:none;width:7px;height:7px;margin:-4px 2px 0 4px;border:0;border-right:2px solid currentColor;border-bottom:2px solid currentColor;border-radius:0;background:none;transform:rotate(45deg);opacity:.7}
+.ai-menu[open] summary.chip::after{transform:rotate(225deg);margin-top:4px}
+.ai-menu summary.chip:hover,.ai-menu[open] summary.chip{border-color:var(--accent-fill)}
+@media (max-width:640px){.ai-menu summary.chip{max-width:170px;padding:4px 10px}}
+.ai-menu summary.chip{box-sizing:border-box;height:40px}
+
+/* ---- testing page: three views (New test, Result, Previous runs) instead of one long page ---- */
+.pagebar{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin:0 0 14px}
+.pagebar .kind-menu{margin:0}
+.views{display:inline-flex;gap:2px;padding:4px;margin-left:auto;border:1px solid var(--card-line);border-radius:14px;background:var(--card);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.views [role=tab],.views [role=tab]:hover{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 14px;border:0;border-radius:10px;background:none;color:var(--muted);font-weight:650;font-size:.93rem;white-space:nowrap;box-shadow:none;transition:background-color .15s ease,color .15s ease}
+.views [role=tab]:hover{background:var(--wash);color:var(--ink)}
+.views [role=tab][aria-selected="true"],.views [role=tab][aria-selected="true"]:hover{background:var(--accent-fill);color:#fff}
+.views svg{width:17px;height:17px;flex:none}
+.views .count{min-width:20px;padding:0 6px;border-radius:999px;background:var(--wash);font-size:.76rem;line-height:20px;text-align:center}
+.views [aria-selected="true"] .count{background:#ffffff2e}
+.live-dot{display:none;width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 var(--good);animation:live 1.6s ease-out infinite}
+.views .live .live-dot{display:block}
+@keyframes live{0%{box-shadow:0 0 0 0 #4ade8099}100%{box-shadow:0 0 0 8px #4ade8000}}
+body[data-pane="new"] #paneResult,body[data-pane="new"] #paneHistory,
+body[data-pane="result"] .layout > form,body[data-pane="result"] .layout > .side,body[data-pane="result"] #paneHistory,body[data-pane="result"] .wizard,
+body[data-pane="history"] .layout > form,body[data-pane="history"] .layout > .side,body[data-pane="history"] #paneResult,body[data-pane="history"] .wizard{display:none!important}
+body[data-pane="result"] .kind-menu,body[data-pane="history"] .kind-menu{opacity:.85}
+.layout > section.below{grid-column:1 / -1!important;margin:0!important;padding:20px 22px}
+.pane-head{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;margin-bottom:12px}
+.pane-head h2{font-size:1.2rem;margin:0}
+.pane-head p{margin:0}
+#runDock:empty{display:none}
+#runDock .runbar{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--wash)}
+#runDock #start,#runDock .keys{display:none}
+#runDock .runbar-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#runDock #status{flex:1;min-width:200px}
+#runDock .runbar:not(:has(#status:not(:empty))):not(:has(#stop:not([hidden]))):not(:has(#code-form:not([hidden]))){display:none}
+.empty-result{display:grid;justify-items:center;text-align:center;gap:6px;padding:26px 12px 18px}
+.empty-result p{max-width:56ch;margin:0}
+.empty-result .get-list{margin:6px 0 12px;text-align:left}
+.empty-art{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-bottom:6px}
+.empty-art svg{width:32px;height:32px}
+.hist-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 6px}
+.hist-tools input{flex:1 1 260px;max-width:380px;padding:8px 12px}
+.hist-only{display:flex;gap:6px}
+.hist-only button,.hist-only button:hover{min-height:34px;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font-size:.88rem;font-weight:600;box-shadow:none}
+.hist-only button:hover{background:var(--wash);color:var(--ink)}
+.hist-only button[aria-pressed="true"]{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+@media (max-width:820px){.views{margin-left:0;width:100%}.views [role=tab]{flex:1;justify-content:center;padding:6px 6px}}
+@media (max-width:480px){.views svg{display:none}}
+@media (prefers-reduced-motion:reduce){.live-dot{animation:none}.views [role=tab]{transition:none}}
+
+/* ---- Reading a document: real progress (part x of y), time left, and a way to stop ---- */
+.doc-progress.known i{animation:none;transition:width .6s ease;min-width:4%}
+.doc-part{font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
+.doc-result.loading .doc-result-actions{align-self:center}
+@media (prefers-reduced-motion:reduce){.doc-progress.known i{transition:none;opacity:1}}

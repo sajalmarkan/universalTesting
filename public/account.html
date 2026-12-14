@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My account · Universal Website QA Agent</title>
+  <link rel="stylesheet" href="/auth.css">
+  <link rel="stylesheet" href="/theme.css">
+</head>
+<body class="app">
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="/" id="homeLink">
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M7.8 10.6l1.9 1.9 3.4-3.6"/></svg></span>
+        <span class="brand-text">Universal Website QA Agent</span>
+      </a>
+      <a class="ghost back" id="backLink" href="/"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back to testing</a>
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Switch theme"></button>
+      <details class="user-menu" id="userMenu">
+        <summary title="Account menu"><span class="user-dot" id="userInitial" aria-hidden="true"></span><span class="user-name" id="userName"></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="menu">
+          <div class="menu-who"><b id="menuName"></b><small id="menuEmail"></small></div>
+          <a id="menuAccount" href="/account.html" aria-current="page">My account and AI keys</a>
+          <a id="menuAdmin" href="/admin" hidden>Admin: users</a>
+          <button type="button" id="logout">Sign out</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="wrap acct">
+    <aside class="acct-side">
+    <section class="card profile" aria-label="My profile">
+      <div class="cover" aria-hidden="true"></div>
+      <div class="profile-main">
+        <span class="avatar big" id="avatar" aria-hidden="true"></span>
+        <div class="profile-id">
+          <h1 id="hello">My account</h1>
+          <p class="muted"><span id="who"></span> <span class="tag accent" id="role"></span></p>
+        </div>
+      </div>
+      <dl class="facts" id="facts"></dl>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="My account" aria-orientation="vertical">
+      <button type="button" role="tab" id="tab-profile" data-tab="profile" aria-controls="panel-profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg><span><b>Profile</b><small>Name, email and account details</small></span></button>
+      <button type="button" role="tab" id="tab-keys" data-tab="keys" aria-controls="panel-keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5M14 9l1.5 1.5"/></svg><span><b>AI keys</b><small>Which AI runs my tests</small></span><span class="count" id="keyCount" hidden></span></button>
+      <button type="button" role="tab" id="tab-password" data-tab="password" aria-controls="panel-password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><b>Password</b><small>Change how I sign in</small></span></button>
+    </div>
+    </aside>
+
+    <div class="acct-main">
+
+    <div role="tabpanel" id="panel-profile" aria-labelledby="tab-profile" hidden>
+      <div class="split">
+        <section class="card" aria-labelledby="profileTitle">
+          <h2 id="profileTitle">Personal details</h2>
+          <p class="muted">Your name is shown on your test results. The email is what you sign in with.</p>
+          <form id="profileForm" novalidate>
+            <div class="grid2">
+              <div><label for="profileName">Name</label><input id="profileName" type="text" maxlength="120" autocomplete="name"></div>
+              <div><label for="profileEmail">Email</label><input id="profileEmail" type="email" maxlength="190" required autocomplete="username"></div>
+            </div>
+            <div class="confirm" id="profileCurrentBox" hidden>
+              <label for="profileCurrent">Current password</label>
+              <input id="profileCurrent" type="password" autocomplete="current-password">
+              <p class="hint">You are changing the email you sign in with, so confirm it is you.</p>
+            </div>
+            <p class="msg" id="profileMsg" role="status" hidden></p>
+            <div class="row end"><button type="button" class="ghost" id="profileReset">Undo changes</button><button type="submit">Save changes</button></div>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="aboutTitle">
+          <h2 id="aboutTitle">Account</h2>
+          <dl class="rows" id="about"></dl>
+        </section>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-keys" aria-labelledby="tab-keys" hidden>
+      <section class="card" aria-labelledby="keysTitle">
+        <h2 id="keysTitle">My AI keys</h2>
+        <p class="muted">Your tests run on your own keys. One key from any service is enough.</p>
+        <p class="msg warn" id="noKey" hidden>You have no key yet, so a test cannot start. Add one below.</p>
+        <div class="stats" id="keySummary" hidden></div>
+        <div id="services"></div>
+        <label class="switch"><input type="checkbox" id="otherKeys"><span><b>Switch to my other saved keys when needed</b><small>When the key in use cannot answer (its free allowance is used up, for example), the test goes on with your other saved keys.</small></span></label>
+        <p class="msg" id="keysMsg" role="status" hidden></p>
+        <p class="muted fine">Saved keys are kept locked on the server, and this page shows only the last 4 characters. Other users cannot see your keys or your test results, and their tests never use your keys. The super admin of this tool can see both.</p>
+      </section>
+    </div>
+
+    <div role="tabpanel" id="panel-password" aria-labelledby="tab-password" hidden>
+      <section class="card slim" aria-labelledby="passTitle">
+        <h2 id="passTitle">Change my password</h2>
+        <p class="muted">Other devices signed in with this account are signed out when the password changes.</p>
+        <form id="passForm" novalidate>
+          <label for="passCurrent">Current password</label>
+          <input id="passCurrent" type="password" autocomplete="current-password" required>
+          <label for="passNext">New password</label>
+          <input id="passNext" type="password" autocomplete="new-password" minlength="10" required aria-describedby="passHint">
+          <p class="hint" id="passHint">At least 10 characters.</p>
+          <label for="passAgain">New password again</label>
+          <input id="passAgain" type="password" autocomplete="new-password" required>
+          <label class="tick"><input type="checkbox" id="passShow"> Show the passwords</label>
+          <p class="msg" id="passMsg" role="status" hidden></p>
+          <div class="row end"><button type="submit">Change the password</button></div>
+        </form>
+      </section>
+    </div>
+    </div>
+  </main>
+  <script src="/validate.js" defer></script>
+  <script src="/topbar.js" defer></script>
+  <script src="/account.js" defer></script>
+</body>
+</html>

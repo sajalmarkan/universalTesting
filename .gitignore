@@ -1,0 +1,9 @@
+node_modules/
+.env
+reports/*
+!reports/.gitkeep
+playwright/.auth/
+*.log
+data/
+.playwright-mcp/
+.freebuff/

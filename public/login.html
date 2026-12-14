@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Universal Website QA Agent</title>
+  <link rel="stylesheet" href="/auth.css">
+  <link rel="stylesheet" href="/theme.css">
+</head>
+<body class="auth">
+  <main class="narrow">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M7.8 10.6l1.9 1.9 3.4-3.6"/></svg></span>
+      <span class="brand-name">Universal Website QA Agent</span>
+      <span class="brand-line">Test any website with your own AI keys</span>
+    </div>
+
+    <!-- Signing in -->
+    <form class="card" id="loginForm" novalidate hidden>
+      <span class="tag accent" id="adminBadge" hidden>Super admin</span>
+      <h1 id="loginTitle">Sign in</h1>
+      <p class="muted" id="loginHint">Use the email and password of your account.</p>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <div class="label-row"><label for="password">Password</label><a href="/forgot" id="forgotLink">Forgot your password?</a></div>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <p class="msg bad" id="loginError" role="alert" hidden></p>
+      <div class="row end"><button type="submit" id="loginButton">Sign in</button></div>
+      <p class="foot" id="registerHint" hidden>No account yet? <a href="/register">Create one</a></p>
+      <p class="foot" id="userDoor" hidden>Not the super admin? <a href="/login">Go to the users' sign-in</a></p>
+    </form>
+
+    <!-- Forgot password: ask for a new one -->
+    <form class="card" id="forgotForm" novalidate hidden>
+      <h1>Forgot your password?</h1>
+      <p class="muted" id="forgotHint">Fill in the email of your account.</p>
+      <label for="forgotEmail">Email</label>
+      <input id="forgotEmail" type="email" autocomplete="username" maxlength="190" required>
+      <p class="msg bad" id="forgotError" role="alert" hidden></p>
+      <div class="row end"><button type="submit" id="forgotButton">Ask for a new password</button></div>
+      <p class="foot"><a href="/login" class="backLink">Back to sign in</a></p>
+    </form>
+    <div class="card" id="forgotDone" hidden>
+      <h1 id="forgotDoneTitle">Check your email</h1>
+      <p id="forgotDoneText"></p>
+      <p class="foot"><a href="/login" class="backLink">Back to sign in</a></p>
+    </div>
+
+    <!-- The link from the email: choose the new password -->
+    <form class="card" id="resetForm" novalidate hidden>
+      <h1>Set a new password</h1>
+      <p class="muted">Choose a password you do not use anywhere else.</p>
+      <label for="resetPassword">New password</label>
+      <input id="resetPassword" type="password" autocomplete="new-password" minlength="10" required>
+      <p class="hint">At least 10 characters.</p>
+      <label for="resetPassword2">New password again</label>
+      <input id="resetPassword2" type="password" autocomplete="new-password" minlength="10" required>
+      <p class="msg bad" id="resetError" role="alert" hidden></p>
+      <div class="row end"><button type="submit" id="resetButton">Save the new password</button></div>
+    </form>
+    <div class="card" id="resetDone" hidden>
+      <h1>Password changed</h1>
+      <p>Sign in with your new password. Every device that was signed in with this account has been signed out.</p>
+      <div class="row end"><a class="button" id="resetSignIn" href="/login">Sign in</a></div>
+    </div>
+
+    <!-- A person creates their own account -->
+    <form class="card wide" id="registerForm" novalidate hidden>
+      <h1>Create your account</h1>
+      <p class="muted">Next you add your own AI key. One is enough to start testing.</p>
+      <div class="grid2">
+        <div><label for="regName">Your name</label><input id="regName" type="text" autocomplete="name" maxlength="120" required></div>
+        <div><label for="regEmail">Email</label><input id="regEmail" type="email" autocomplete="username" maxlength="190" required></div>
+        <div><label for="regPassword">Password</label><input id="regPassword" type="password" autocomplete="new-password" minlength="10" required><p class="hint">At least 10 characters.</p></div>
+        <div><label for="regPassword2">Password again</label><input id="regPassword2" type="password" autocomplete="new-password" minlength="10" required></div>
+      </div>
+      <p class="msg bad" id="regError" role="alert" hidden></p>
+      <div class="row end"><button type="submit" id="regButton">Create my account</button></div>
+      <p class="foot">Already have an account? <a href="/login">Sign in</a></p>
+    </form>
+
+    <div class="card" id="registerDone" hidden>
+      <h1>Account created</h1>
+      <p>Your account waits for the super admin to switch it on. After that, <a href="/login">sign in</a> with your email and password.</p>
+    </div>
+
+    <!-- The very first start: create the one super admin account -->
+    <form class="card wide" id="setupForm" novalidate hidden>
+      <h1>Create the super admin account</h1>
+      <p class="muted">This is the first start. The super admin creates the accounts of the other users. Every user then signs in and adds their own AI keys.</p>
+      <div class="grid2">
+        <div><label for="setupName">Your name</label><input id="setupName" type="text" autocomplete="name" maxlength="120"></div>
+        <div><label for="setupEmail">Email</label><input id="setupEmail" type="email" autocomplete="username" required></div>
+        <div><label for="setupPassword">Password</label><input id="setupPassword" type="password" autocomplete="new-password" minlength="10" required><p class="hint">At least 10 characters.</p></div>
+        <div><label for="setupPassword2">Password again</label><input id="setupPassword2" type="password" autocomplete="new-password" minlength="10" required></div>
+      </div>
+      <p class="msg bad" id="setupError" role="alert" hidden></p>
+      <div class="row end"><button type="submit" id="setupButton">Create the account</button></div>
+    </form>
+
+    <div class="card" id="setupElsewhere" hidden>
+      <h1>Not set up yet</h1>
+      <p>The super admin account has not been created. It is created on the computer the tool runs on: open <b>http://127.0.0.1</b> (with the tool's port) followed by <b>/admin/login</b> there.</p>
+    </div>
+  </main>
+  <script src="/validate.js" defer></script>
+  <script src="/login.js" defer></script>
+</body>
+</html>

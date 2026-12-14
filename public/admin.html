@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin · Universal Website QA Agent</title>
+  <link rel="stylesheet" href="/auth.css">
+  <link rel="stylesheet" href="/theme.css">
+</head>
+<body class="app">
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="/" id="homeLink">
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M7.8 10.6l1.9 1.9 3.4-3.6"/></svg></span>
+        <span class="brand-text">Universal Website QA Agent</span>
+      </a>
+      <a class="ghost back" id="backLink" href="/"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back to testing</a>
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Switch theme"></button>
+      <details class="user-menu" id="userMenu">
+        <summary title="Account menu"><span class="user-dot" id="userInitial" aria-hidden="true"></span><span class="user-name" id="userName"></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="menu">
+          <div class="menu-who"><b id="menuName"></b><small id="menuEmail"></small></div>
+          <a id="menuAccount" href="/account.html">My account and AI keys</a>
+          <a id="menuAdmin" href="/admin" aria-current="page" hidden>Admin: users</a>
+          <button type="button" id="logout">Sign out</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="pagehead">
+      <div>
+        <h1>Users and access</h1>
+        <p class="muted">Signed in as <span id="who"></span> <span class="tag accent">Super admin</span></p>
+      </div>
+      <button type="button" id="addToggle" aria-expanded="false" aria-controls="userForm">+ Add a user</button>
+    </div>
+
+    <div class="stats" id="stats" aria-label="Summary"></div>
+
+    <div class="linkbar">
+      <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span>
+      <div><span class="stat-label">Sign-in address to give your users</span><b id="userUrl"></b></div>
+      <button type="button" class="ghost small" id="copyUrl">Copy</button>
+    </div>
+
+    <p class="msg" id="usersMsg" role="status" hidden></p>
+    <div class="admin-split">
+      <section class="card ulist-card" aria-labelledby="usersTitle">
+        <div class="toolbar">
+          <h2 id="usersTitle">Users</h2>
+          <input id="search" type="search" placeholder="Search by name or email" aria-label="Search users">
+        </div>
+        <div class="chips" id="filters" role="group" aria-label="Show"></div>
+        <div id="users" class="ulist"></div>
+        <p class="muted" id="noMatch" hidden>No user matches.</p>
+      </section>
+      <div class="udetail-col">
+      <form id="userForm" class="card addform" novalidate hidden>
+        <h3>Add a user</h3>
+        <p class="muted">Give the person their email and first password. They sign in, change the password and add their own AI keys.</p>
+        <div class="grid2">
+          <div><label for="newName">Name</label><input id="newName" type="text" maxlength="120" autocomplete="off"></div>
+          <div><label for="newEmail">Email</label><input id="newEmail" type="email" required autocomplete="off"></div>
+        </div>
+        <label for="newPassword">First password</label>
+        <div class="inline"><input id="newPassword" type="text" minlength="10" required autocomplete="off" aria-describedby="newHint"><button type="button" class="ghost" id="makePassword">Make a random one</button></div>
+        <p class="hint" id="newHint">At least 10 characters. Starts as the default password; ask the person to change it after signing in.</p>
+        <div class="row end"><button type="button" class="ghost" id="addCancel">Cancel</button><button type="submit">Add the user</button></div>
+      </form>
+        <section class="card udetail" id="detail" aria-label="The chosen user" aria-live="polite"></section>
+      </div>
+    </div>
+    <p class="muted fine">Only you, the super admin, see this page. Every user's test results are on the <a href="/admin/testing">Testing</a> page under Previous runs, with the owner's email.</p>
+  </main>
+  <script src="/validate.js" defer></script>
+  <script src="/topbar.js" defer></script>
+  <script src="/admin.js" defer></script>
+</body>
+</html>

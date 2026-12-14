@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Universal Website QA Agent</title>
+  <style>
+    :root{--bg:#f4f6fb;--bg-img:url("bg-light.svg");--surface:#fff;--wash:#eef2fa;--hover:#f6f8fd;--ink:#131a2a;--muted:#4a5568;--line:#dbe1ee;--field:#8a94a8;
+      --accent:#2563eb;--accent-dark:#1d4ed8;--accent-soft:#e6eeff;--on-accent:#fff;--ring:#2563eb40;
+      --good:#15803d;--good-soft:#eaf7ef;--bad:#b42318;--bad-soft:#fdf0ef;--warn:#b54708;--warn-soft:#fff6e0;
+      --shadow:0 1px 2px #0f17200a,0 8px 24px #1e3a8a0f;--dock:0 10px 34px #0f172026,0 2px 6px #0f172014;--bar:#ffffffc7;color-scheme:light;
+      --card:var(--surface);--card-line:var(--line);--field-bg:var(--surface);--cta:var(--accent);--cta-hover:var(--accent-dark);--glow:none;
+      font-family:Inter,system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-size:17px;line-height:1.55}
+    :root[data-theme="dark"]{--bg:#0a0e13;--bg-img:url("bg-dark.svg");--surface:#121824;--wash:#1a2233;--hover:#161d2c;--ink:#e8ecf5;--muted:#a3aec2;--line:#252f44;--field:#5d6a82;
+      --accent:#6b9bff;--accent-dark:#93b6ff;--accent-soft:#16264a;--on-accent:#06122e;--ring:#6b9bff55;
+      --good:#4ade80;--good-soft:#11271b;--bad:#ff8a80;--bad-soft:#2d1716;--warn:#fbbf24;--warn-soft:#2c2310;
+      --shadow:inset 0 1px 0 #ffffff0f,0 14px 40px #00000066;--dock:0 10px 34px #000000a6;--bar:#080c14b3;
+      --card:#131b2ccc;--card-line:#ffffff1a;--field-bg:#0a0f1ab3;--cta:linear-gradient(135deg,#6b9bff,#a08cff);--cta-hover:linear-gradient(135deg,#8db2ff,#b8a8ff);--glow:0 6px 24px #6b9bff59;color-scheme:dark}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0e13;--bg-img:url("bg-dark.svg");--surface:#121824;--wash:#1a2233;--hover:#161d2c;--ink:#e8ecf5;--muted:#a3aec2;--line:#252f44;--field:#5d6a82;
+      --accent:#6b9bff;--accent-dark:#93b6ff;--accent-soft:#16264a;--on-accent:#06122e;--ring:#6b9bff55;
+      --good:#4ade80;--good-soft:#11271b;--bad:#ff8a80;--bad-soft:#2d1716;--warn:#fbbf24;--warn-soft:#2c2310;
+      --shadow:inset 0 1px 0 #ffffff0f,0 14px 40px #00000066;--dock:0 10px 34px #000000a6;--bar:#080c14b3;
+      --card:#131b2ccc;--card-line:#ffffff1a;--field-bg:#0a0f1ab3;--cta:linear-gradient(135deg,#6b9bff,#a08cff);--cta-hover:linear-gradient(135deg,#8db2ff,#b8a8ff);--glow:0 6px 24px #6b9bff59;color-scheme:dark}}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    html{scroll-behavior:smooth}
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+    body{margin:0;min-height:100vh}
+    /* the background picture stays still behind the page while it scrolls */
+    body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg) var(--bg-img) center/cover no-repeat}
+    h1{font-size:1.7rem;line-height:1.2;letter-spacing:-.02em;margin:0 0 6px}
+    h2{font-size:1.08rem;line-height:1.3;letter-spacing:-.01em;margin:0}
+    p{margin:8px 0}
+    a{color:var(--accent)}
+    .muted{color:var(--muted);font-size:.93rem}
+
+    /* top bar */
+    .top{position:sticky;top:0;z-index:10;background:var(--bar);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+    .top-in{max-width:1360px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;min-height:60px}
+    .brand{display:flex;gap:10px;align-items:center;min-width:0;margin-right:auto;font-weight:700;letter-spacing:-.01em}
+    .logo{flex:none;width:34px;height:34px;border-radius:10px;background:var(--cta);box-shadow:var(--glow);display:grid;place-items:center}
+    .logo svg{width:20px;height:20px;stroke:var(--on-accent)}
+    .chip{color:var(--ink);display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.9rem;font-weight:600;white-space:nowrap}
+    .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--good)}
+    .chip.warn{background:var(--warn-soft);border-color:transparent}.chip.warn::before{background:var(--warn)}
+    .ai-pick{padding:14px 20px;margin:12px 0 4px}.ai-pick-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.ai-pick-row>label{margin:0;font-weight:650}.ai-pick-row select{width:auto;min-width:240px;flex:0 1 380px}.ai-pick-row .ai-pick-other{display:flex;gap:8px;align-items:center;font-weight:500}.ai-pick-other input{width:auto;margin:0}.ai-pick p{margin:8px 0 0}
+    a.chip{text-decoration:none}a.chip:hover{background:var(--wash)}.chip.plain::before{display:none}.chip.plain{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+    .icon-btn{flex:none;width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+    .icon-btn:hover{background:var(--wash)}
+    .icon-btn svg{width:19px;height:19px}
+
+    /* page frame: steps on the left, the form, the result on the right */
+    .shell{max-width:1360px;margin:0 auto;padding:26px 20px 0}
+    .intro{margin-bottom:6px}
+    .intro p{margin:0;max-width:62ch}
+    @media (min-width:1024px){
+      .layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);gap:0 24px;align-items:start}
+      .side{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;padding:0 2px 4px;scrollbar-width:thin}
+    }
+
+    /* "Before you start": each part of the form, ticked when filled in; a click goes to it */
+    .ready-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .ready-list{list-style:none;margin:10px -10px 0;padding:0;display:grid;gap:2px;counter-reset:ready}
+    .ready-list button{width:100%;display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 12px;align-items:center;text-align:left;background:none;color:var(--ink);padding:8px 10px;min-height:0;border-radius:10px;font-weight:600;font-size:.94rem}
+    .ready-list button:hover{background:var(--wash)}
+    .ready-list button:active{transform:none}
+    .ready-list .dot{grid-row:1 / span 2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.9rem;font-weight:700;background:var(--wash);color:var(--muted)}
+    .ready-list small{color:var(--muted);font-weight:400;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ready-list li.done .dot{background:var(--good-soft);color:var(--good)}
+    .ready-list li.todo .dot{background:none;border:2px dashed var(--field)}
+    .ready-list li.todo small{color:var(--warn)}
+    .empty-result p{margin:4px 0 10px}
+    .get-list{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+    .get-list li{display:flex;gap:10px;align-items:center}
+    .get-list li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+
+    .card{background:var(--card);border:1px solid var(--card-line);border-radius:16px;padding:22px 24px;margin:16px 0;box-shadow:var(--shadow);scroll-margin-top:78px}
+    .card-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+    .num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:.88rem;display:grid;place-items:center}
+    .num.ok{background:var(--good-soft);color:var(--good)}
+    .opt{font-weight:500;color:var(--muted);font-size:.88rem}
+
+    label{display:block;font-weight:600;margin:16px 0 6px;font-size:.95rem}
+    .hint{display:block;font-weight:400;color:var(--muted);font-size:.9rem;margin-top:2px}
+    input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--field);border-radius:10px;font:inherit;color:inherit;background:var(--field-bg);transition:border-color .15s,box-shadow .15s}
+    textarea{resize:vertical;line-height:1.45}
+    input:hover,select:hover,textarea:hover{border-color:var(--muted)}
+    input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+    button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+    .row.wide-first{grid-template-columns:2fr 1fr}
+
+    /* a tick box with a title and one line that says what it does */
+    /* options: a light list (a line between rows), not a box per option */
+    .option{display:flex;gap:12px;align-items:flex-start;font-weight:400;margin:0;padding:11px 8px;border:0;border-top:1px solid var(--line);border-radius:0;cursor:pointer;transition:background-color .15s}
+    .option:hover{background:var(--hover)}
+    :not(.option) + .option{margin-top:10px}
+    .option + :not(.option){margin-top:14px}
+    .option input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent)}
+    .option b{display:block;font-weight:600}
+    .option span span{display:block;color:var(--muted);font-size:.9rem;line-height:1.4}
+    .option:has(input:disabled){cursor:default}
+    .option:has(input:disabled) input{opacity:.75}
+    h3.group{margin:18px 0 0;font-size:.9rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+    h3.group:first-of-type{margin-top:8px}
+    h3.group small{font-weight:500;text-transform:none;letter-spacing:0;margin-left:6px}
+    .row.pair{align-items:end}
+    .row.pair:has(> [hidden]){grid-template-columns:1fr}
+    .muted.small{font-size:.88rem;margin:6px 0 0}
+    .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+    /* choice cards */
+    .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;border:0;padding:0;margin:12px 0 0;min-width:0}
+    .mode{position:relative;display:flex;flex-direction:column;gap:2px;margin:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;font-weight:400;font-size:1rem;transition:border-color .15s,background-color .15s,box-shadow .15s,transform .1s}
+    .mode:hover{border-color:var(--field)}
+    .mode:active{transform:scale(.99)}
+    .mode input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0;border:0}
+    .mode .ico{width:38px;height:38px;margin-bottom:8px;border-radius:10px;background:var(--wash);color:var(--muted);display:grid;place-items:center;transition:background-color .15s,color .15s}
+    .mode .ico svg{width:21px;height:21px}
+    .mode b{font-weight:650}
+    .mode span:not(.ico){color:var(--muted);font-size:.88rem;line-height:1.4}
+    .mode::after{content:"";position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;border:2px solid var(--field);background:var(--surface)}
+    .mode:has(input:checked){border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent)}
+    .mode:has(input:checked) .ico{background:var(--accent);color:var(--on-accent)}
+    .mode:has(input:checked)::after{border-color:var(--accent);background:var(--accent)}
+    .mode:has(input:checked)::before{content:"";position:absolute;top:17px;right:16px;width:10px;height:5px;border-left:2.5px solid var(--on-accent);border-bottom:2.5px solid var(--on-accent);transform:rotate(-45deg);z-index:1}
+    .mode:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+    .mode:has(input:disabled){opacity:.6;cursor:not-allowed}
+    .mode:has(input:disabled):hover{border-color:var(--line)}
+
+    details{border:1px solid var(--line);border-radius:12px;margin-top:14px}
+    summary{cursor:pointer;font-weight:600;padding:13px 15px;border-radius:12px;list-style-position:inside}
+    summary:hover{background:var(--hover)}
+    summary .opt{margin-left:6px}
+    .details-body{padding:0 15px 15px}
+    .details-body > :first-child{margin-top:4px}
+
+    button{border:0;border-radius:10px;background:var(--cta);color:var(--on-accent);font:inherit;font-weight:650;padding:12px 20px;min-height:44px;cursor:pointer;transition:background-color .15s,transform .1s}
+    button:hover{background:var(--cta-hover)}
+    button:active{transform:scale(.98)}
+    button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    button.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:8px 13px;min-height:40px;font-weight:600}
+    button.ghost:hover{background:var(--wash)}
+    button.ghost.danger{color:var(--bad)}
+    .notice{padding:12px 14px;border-radius:12px;background:var(--warn-soft);font-size:.92rem;overflow-wrap:anywhere}
+    code{background:var(--wash);padding:1px 6px;border-radius:5px}
+    kbd{font:inherit;font-size:.88rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--surface)}
+    .keys{flex:none;color:var(--muted);font-size:.9rem}
+    @media (max-width:900px),(pointer:coarse){.keys{display:none}}
+
+    .secret{position:relative}.secret input{padding-right:46px}
+    .reveal{position:absolute;top:50%;right:5px;transform:translateY(-50%);width:36px;height:36px;min-height:0;padding:0;display:grid;place-items:center;background:transparent;color:var(--muted);border-radius:8px}
+    .reveal:hover{background:var(--wash);color:var(--ink)}
+    .reveal:active{transform:translateY(-50%)}
+    .reveal svg{width:20px;height:20px;display:block}
+
+    .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}
+    .bar select{flex:1 1 220px;width:auto}
+    .steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+    .step{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;background:var(--hover)}
+    .step-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
+    .step-head b{margin-right:auto}
+    .step-head button{padding:4px 10px;min-height:34px;font-size:.9rem;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+    .step-head button:hover{background:var(--wash)}
+    .step-grid,.step-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .step-opts{margin-top:8px}
+    .step label{margin:0 0 4px;font-size:.88rem}
+    .describe{margin:14px 0 6px;padding:2px 16px 14px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--line)}
+    .describe textarea{background:var(--surface)}
+    .describe-or{display:flex;align-items:center;gap:12px;margin:16px 0 4px;color:var(--muted);font-size:.9rem}
+    .describe-or::before,.describe-or::after{content:"";flex:1;border-top:1px solid var(--line)}
+    .describe .doc-picker{margin:8px 0 0}
+    .describe .drop{background:var(--surface)}
+    .doc-peek{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px;padding:10px 12px 10px 16px;border:1px solid var(--line);border-radius:14px;background:var(--hover)}
+    .doc-peek[hidden]{display:none}
+    .doc-peek-text{flex:1 1 240px;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+    .describe .bar button{padding:10px 18px}
+    .doc-picker{margin:10px 0 4px;padding:2px 16px 12px;border-radius:12px;background:var(--hover);border:1px dashed var(--field)}
+    .doc-picker .doc-bar .linkbtn{display:inline;align-self:center}
+    .doc-or{display:flex;align-items:center;gap:10px;margin:14px 0 0;color:var(--muted);font-size:.88rem}
+    .doc-or::before,.doc-or::after{content:"";flex:1;border-top:1px solid var(--line)}
+    .doc-bar input[type=file]{flex:1 1 260px;width:auto;padding:8px 10px;background:var(--surface);cursor:pointer}
+    .doc-bar input[type=file]::file-selector-button{margin-right:10px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--wash);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+    .req-list{margin:6px 0 4px;padding-left:0;list-style:none;display:grid;gap:6px;max-height:260px;overflow:auto;font-size:.9rem}
+    .req-list li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+    .req-list b{white-space:nowrap}
+    .req-list small{grid-column:2;color:var(--warn)}
+    .second{margin-top:14px;padding:4px 14px 14px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--line)}
+
+    /* the dock that stays at the bottom: what is happening now, and the button that starts it */
+    .runbar{position:sticky;bottom:14px;z-index:5;margin:18px 0 14px;padding:12px 14px 12px 18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--dock)}
+    .runbar-row{display:flex;gap:14px;align-items:center}
+    .runbar-row button{flex:none}
+    #start{padding:12px 26px}
+    .status{flex:1;min-width:0;max-height:6.2em;overflow:auto;overflow-wrap:anywhere;font-size:.93rem}
+    .status.running{font-weight:600}
+    .status.error{color:var(--bad);font-weight:600}
+    .status.done{color:var(--good);font-weight:600}
+    .spinner{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}}
+    .elapsed{display:block;font-weight:400;color:var(--muted);font-size:.88rem}
+    #code-form{margin:0 0 12px}
+    #code-form label{margin-top:0}
+    .code-row{display:flex;gap:10px;margin-top:8px}
+    .code-row input{flex:1;min-width:0;font-size:1.1rem;letter-spacing:.12em}
+
+    /* results */
+    .activity{list-style:none;margin:10px 0 0;padding:0;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+    .activity li{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:.9rem;overflow-wrap:anywhere}
+    .activity li:last-child{border-bottom:0}
+    .activity li:first-child{font-weight:650;background:var(--accent-soft)}
+    .activity time{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:400}
+    .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+    .tile{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--hover)}
+    .tile b{display:block;font-size:1.6rem;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+    .tile span{color:var(--muted);font-size:.9rem}
+    .tile.bad{background:var(--bad-soft);border-color:transparent}.tile.good{background:var(--good-soft);border-color:transparent}
+    .tile.bad b{color:var(--bad)}.tile.good b{color:var(--good)}
+    .downloads{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
+    a.download{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:650;text-decoration:none}
+    a.download:hover{background:var(--accent-dark)}
+    a.download.second-choice{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+    a.download.second-choice:hover{background:var(--wash)}
+    .facts{margin:12px 0;display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;font-size:.93rem}
+    .facts dt{color:var(--muted)}.facts dd{margin:0;overflow-wrap:anywhere}
+    .scroll{overflow-x:auto}
+    table.results{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0}
+    table.results th,table.results td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+    table.results th{color:var(--muted);font-weight:600;font-size:.88rem;text-transform:uppercase;letter-spacing:.04em}
+    table.results tr:last-child td{border-bottom:0}
+    @media (min-width:700px){#sec-rscope .modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .tag.st-ok{background:var(--good-soft);color:var(--good)}.tag.st-bad{background:var(--bad-soft);color:var(--bad)}.tag.st-other{background:var(--wash);color:var(--muted)}
+    .steps-out summary{cursor:pointer;color:var(--muted);font-size:.88rem}
+    .steps-out pre{margin:6px 0 0;padding:10px 12px;border-radius:10px;background:var(--wash);overflow:auto;max-height:260px;font:12px/1.5 Consolas,ui-monospace,monospace;white-space:pre-wrap}
+    .runs td:first-child,.runs th{white-space:nowrap}
+    td.nowrap{white-space:nowrap}
+    .runs td:last-child a{display:block}
+    table.runs th,table.runs td{padding:8px 5px}
+    .runs td:nth-child(3){white-space:normal}.runs .tag{white-space:normal}
+    .runs small{display:block;color:var(--muted)}
+    .runs td:nth-child(2){min-width:130px;word-break:break-word}
+    .runs a{font-weight:650}
+    .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:650;font-size:.88rem;white-space:nowrap}
+    .tag.passed{background:var(--good-soft);color:var(--good)}.tag.failed{background:var(--bad-soft);color:var(--bad)}.tag.blocked{background:var(--warn-soft);color:var(--warn)}.tag.not-run{background:var(--wash);color:var(--muted)}
+
+    #result,#history{overflow-wrap:anywhere;min-width:0}
+    .types{border:0;padding:0;margin:16px 0 0;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+    .types legend{padding:0;margin-bottom:8px;font-weight:600;font-size:.95rem}
+    .type{display:flex;gap:10px;align-items:flex-start;margin:0;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;font-weight:400;transition:border-color .15s,background-color .15s}
+    .type:hover{border-color:var(--field)}
+    .type input{flex:none;width:18px;height:18px;margin:3px 0 0;padding:0;accent-color:var(--accent)}
+    .type b{display:block;font-weight:650}
+    .type span span{display:block;color:var(--muted);font-size:.9rem;line-height:1.4}
+    .type:has(input:checked){border-color:var(--field)}
+    /* branch picker */
+    .bpick{position:relative}
+    .bpick-btn{width:100%;min-height:46px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:8px 40px 8px 13px;border:1px solid var(--field);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-weight:400;text-align:left;position:relative;cursor:pointer}
+    .bpick-btn:hover{border-color:var(--muted);background:var(--surface)}
+    .bpick-btn::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg)}
+    .bpick-btn[aria-expanded="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+    .bpick-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .bpick-btn small,.bpick-list small{color:var(--muted);font-size:.88rem}
+    .bpick-panel{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:max(100%,min(560px,calc(100vw - 24px)));padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 18px 48px rgba(0,0,0,.28)}
+    .bpick-panel.to-left{left:auto;right:0}
+    @media (max-width:640px){.bpick-panel,.bpick-panel.to-left{width:100%;left:0;right:auto}}
+    .bpick-search{padding:9px 12px}
+    .bpick-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+    .bpick-row label{display:flex;align-items:center;gap:6px;margin:0;font-size:.88rem;color:var(--muted);font-weight:600;flex:1 1 200px}
+    .bpick-row select{padding:6px 10px;font-size:.9rem;min-height:36px}
+    .bpick-list{list-style:none;margin:0;padding:0;max-height:min(340px,50vh);overflow:auto;border-top:1px solid var(--line)}
+    .bpick-list li{padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+    .bpick-list li b{font-weight:600;overflow-wrap:anywhere}
+    .bpick-list li small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .bpick-list li:hover,.bpick-list li.active{background:var(--wash)}
+    .bpick-list li.on b{color:var(--accent)}
+    .bpick-list li.on b::after{content:"  ✓"}
+    .bpick-count{margin:6px 2px 0;font-size:.88rem}
+    details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+    details.more{border:0;border-top:1px solid var(--line);border-radius:0;padding:4px 0 0}
+    details.more summary{cursor:pointer;color:var(--muted);font-weight:600;padding:10px 2px;border-radius:8px}
+    details.more[open] summary{color:var(--ink)}
+    .folder-row{flex-wrap:wrap}.folder-row input{letter-spacing:normal;font-size:1rem}.folder-row button{flex:none}
+    @media (max-width:560px){.folder-row input{flex-basis:100%}.folder-row button{flex:1}}
+    /* the three tabs live in the top bar, underlined when open */
+    .top .brand{margin-right:14px;flex:none}
+    .kinds{display:flex;gap:4px;align-self:stretch;margin:-10px auto -11px 0}
+    .kind{display:inline-flex;align-items:center;gap:8px;min-height:0;padding:0 14px;border-radius:0;background:none;color:var(--muted);font-weight:650;border-bottom:2px solid transparent;white-space:nowrap}
+    .kind svg{width:17px;height:17px;flex:none}
+    .kind:hover{background:none;color:var(--ink)}
+    .kind.on{background:none;color:var(--accent);border-bottom-color:var(--accent)}
+    .kind:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:6px}
+    @media (max-width:1180px){.top .brand span:not(.logo){display:none}}
+    @media (max-width:820px){
+      .top-in{flex-wrap:wrap;row-gap:0;padding-bottom:0}
+      .top .brand{margin-right:auto}
+      .kinds{order:5;flex-basis:100%;margin:6px 0 -1px;gap:0}
+      .kind{flex:1;justify-content:center;padding:10px 4px 9px;font-size:.9rem}
+    }
+    .bug pre{margin:6px 0 0;padding:10px 12px;border-radius:10px;background:var(--wash);overflow:auto;font:12.5px/1.5 Consolas,ui-monospace,monospace;white-space:pre}
+    /* quick picks and the bug list */
+    .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+    .chips > span{color:var(--muted);font-size:.9rem}
+    .pill{padding:6px 12px;min-height:36px;border-radius:999px;background:var(--surface);color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:.9rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .pill:hover{background:var(--wash)}
+    .pill.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+    .linkbtn{display:block;padding:0;min-height:0;background:none;color:var(--accent);font-weight:650;text-decoration:underline;border-radius:4px}
+    .linkbtn:hover{background:none;color:var(--accent-dark)}
+    .linkbtn.inline{display:inline;margin-left:6px;font-size:inherit}
+    h3{font-size:1rem;margin:18px 0 8px}
+    .bug-tools{display:grid;gap:8px}
+    .bug-tools .chips{margin-top:0}
+    .bug{margin-top:8px}
+    .bug summary{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:start;list-style:none;font-weight:400}
+    .bug summary::-webkit-details-marker{display:none}
+    .bug summary b{font-weight:600;overflow-wrap:anywhere}
+    .bug summary small{grid-column:2;color:var(--muted)}
+    .bug h4{font-size:.88rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:12px 0 2px}
+    .bug p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}
+    .bug img{display:block;max-width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px}
+    .bug .ghost{margin-top:12px}
+    .tag.sev-critical,.tag.sev-high{background:var(--bad-soft);color:var(--bad)}
+    .tag.sev-medium{background:var(--warn-soft);color:var(--warn)}
+    .tag.sev-low{background:var(--wash);color:var(--muted)}
+    .tag.side-frontend{background:var(--accent-soft,var(--wash));color:var(--accent,inherit)}.tag.side-backend{background:var(--warn-soft);color:var(--warn)}.tag.side-not-clear{background:var(--wash);color:var(--muted)}
+    .bug summary small .tag{font-size:.8rem;padding:1px 8px;margin-right:4px}
+    @media (max-width:640px){
+      .shell{padding:18px 14px 0}
+      .kind{flex-direction:column;gap:3px;font-size:.9rem;line-height:1.2;text-align:center}
+      h1{font-size:1.4rem}
+      .brand span:not(.logo){display:none}
+      .activity li{grid-template-columns:1fr;gap:0}
+      .card{padding:16px;border-radius:14px}
+      .row,.row.wide-first,.modes,.step-grid,.step-opts{grid-template-columns:1fr}
+      .mode{display:grid;grid-template-columns:38px 1fr;column-gap:12px;padding-right:40px}
+      .mode .ico{grid-row:1 / span 2;margin:0}
+      .mode b,.mode span:not(.ico){grid-column:2}
+      .runbar{bottom:8px;padding:12px}
+      .runbar-row{flex-direction:column;align-items:stretch}
+      .runbar-row button{width:100%}
+      button.ghost{min-height:44px}
+      .step-head button{min-height:40px}
+      .facts{grid-template-columns:1fr;gap:0}.facts dd{margin-bottom:8px}
+    }
+    /* ---- easier, calmer forms ---- */
+    /* the document box: a drop zone */
+    .doc-picker{margin:12px 0 6px;padding:0;border:0;background:none}
+    .drop{display:grid;justify-items:center;text-align:center;gap:10px;margin:0;padding:26px 20px 22px;border:2px dashed var(--field);border-radius:18px;background:linear-gradient(180deg,var(--accent-soft),transparent 75%),var(--hover);cursor:pointer;font-weight:400;transition:border-color .15s,background-color .15s,transform .15s,box-shadow .15s}
+    .drop:hover,.doc-picker.over .drop{border-color:var(--accent);background-color:var(--accent-soft);transform:translateY(-1px);box-shadow:0 10px 28px -14px var(--accent)}
+    .doc-picker.over .drop{border-style:solid}
+    .doc-picker.over .drop-ico{transform:scale(1.08)}
+    @media (prefers-reduced-motion:reduce){.drop,.drop-ico{transition:none}.drop:hover,.doc-picker.over .drop{transform:none}}
+    .drop-title{font-size:1.12rem;line-height:1.3}
+    .drop-types{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+    .drop-types i,.file-chip .ext{font-style:normal;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+    .doc-picker.has-file .drop-types{display:none}
+    .drop-files{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+    .drop-files[hidden]{display:none}
+    .file-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:6px 12px 6px 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.92rem}
+    .file-chip .file-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:34ch;font-weight:600}
+    .file-chip small{color:var(--muted);white-space:nowrap}
+    .file-chip .ext{border:0;color:#fff;background:#64748b}
+    .file-chip .ext.pdf{background:#c2410c}.file-chip .ext.docx{background:#1d4ed8}.file-chip .ext.xlsx,.file-chip .ext.csv{background:#15803d}
+    .doc-progress{height:6px;margin-top:8px;border-radius:999px;background:var(--accent-soft);overflow:hidden}
+    .doc-progress i{display:block;width:35%;height:100%;border-radius:999px;background:var(--accent);animation:doc-slide 1.6s ease-in-out infinite}
+    @keyframes doc-slide{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
+    @media (prefers-reduced-motion:reduce){.doc-progress i{animation:none;width:100%;opacity:.5}}
+    .doc-result-main>.doc-timer{font-size:.92rem}
+    .doc-timer b{font-variant-numeric:tabular-nums}
+    .doc-input:focus-visible + .drop{outline:2px solid var(--accent);outline-offset:2px}
+    .drop-ico{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);box-shadow:0 8px 18px -8px var(--accent);transition:transform .15s}
+    .drop-text{min-width:0}
+    .drop-how{display:block;margin-top:2px;overflow-wrap:anywhere}
+    .drop-how u{color:var(--accent);text-underline-offset:2px}
+    .drop-what{display:block;max-width:62ch;margin:8px auto 0;color:var(--muted);font-size:.86rem}
+    .doc-picker.has-file .drop{border-style:solid;border-color:var(--accent)}
+    .doc-picker .doc-bar{margin-top:6px}
+    /* the result of reading a document: what was found, and the way to the steps */
+    .doc-result{display:flex;gap:14px;align-items:flex-start;margin-top:10px;padding:16px 18px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;background:var(--surface)}
+    .doc-result[hidden]{display:none}
+    .doc-result-ico{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+    .doc-result.loading{border-left-color:var(--field)}
+    .doc-result-ico.spin{background:none;border:4px solid var(--accent-soft);border-top-color:var(--accent);animation:doc-spin .9s linear infinite}
+    @keyframes doc-spin{to{transform:rotate(360deg)}}
+    @media (prefers-reduced-motion:reduce){.doc-result-ico.spin{animation-duration:3s}}
+    .doc-result.error{border-left-color:var(--bad,#b42318)}
+    .doc-result.error .doc-result-ico{background:var(--bad,#b42318);color:var(--surface)}
+    .doc-result-main{flex:1;min-width:0;display:grid;gap:4px}
+    .doc-result-main>b{font-size:1.15rem;line-height:1.3}
+    .doc-result-main>span{color:var(--muted);overflow-wrap:anywhere}
+    .doc-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+    .doc-stats span{padding:4px 12px;border-radius:999px;background:var(--wash);font-size:.9rem}
+    .doc-stats span.warn{background:none;border:1px solid var(--line);color:var(--muted)}
+    .doc-preview{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:.92rem}
+    .doc-preview li{display:flex;gap:10px;align-items:baseline;overflow-wrap:anywhere}
+    .doc-preview li span{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:.78rem;font-weight:700}
+    .doc-preview li.more{color:var(--muted);padding-left:32px}
+    .doc-result-extra{font-size:.88rem}
+    .doc-result-actions{flex:none;display:grid;gap:8px;justify-items:end}
+    .doc-view{padding:10px 16px;border:0;border-radius:10px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+    .doc-view:hover{background:var(--accent-dark)}
+    [data-theme=dark] .doc-view:hover{filter:brightness(1.08)}
+    @media (max-width:720px){.doc-result{flex-wrap:wrap}.doc-result-actions{flex:1 1 100%;justify-items:stretch}.doc-view{white-space:normal}}
+    .doc-picker .doc-bar:not(:has(button:not([hidden]))){display:none}
+    /* steps are already written: remove them, or keep them and add the new ones */
+    .doc-result.has-choice{flex-wrap:wrap}
+    .doc-choice{flex:1 1 100%;display:grid;gap:8px;padding:12px 14px;border-radius:12px;background:var(--warn-soft)}
+    .doc-choice>b{color:var(--ink)}
+    .doc-choice>span{color:var(--muted);font-size:.92rem}
+    .doc-choice-btns{display:flex;flex-wrap:wrap;gap:8px}
+    .doc-choice-btns button{flex:1 1 220px;white-space:normal;text-align:center}
+    /* Extras: the steps that will run, read-only, with a button to the place where they are edited */
+    .steps-peek{margin:14px 0 4px;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+    .steps-peek[hidden]{display:none}
+    .steps-peek-head{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);background:var(--hover)}
+    .steps-peek-head b{margin-right:auto}
+    .steps-peek-list{margin:0;padding:8px 16px 10px 44px;max-height:300px;overflow-y:auto;display:grid;gap:8px;font-size:.94rem}
+    .steps-peek-list li{overflow-wrap:anywhere}
+    .steps-peek-list small{display:block;color:var(--muted)}
+    .steps-peek-list .req-chip{margin-right:6px}
+    /* "Ask the AI": the help conversation */
+    .help-open{position:fixed;right:18px;bottom:18px;z-index:45;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:999px;box-shadow:var(--dock),var(--glow);background:var(--cta);color:var(--on-accent);border:0;font-weight:650;white-space:nowrap}
+    .help-open:hover{background:var(--cta-hover)}
+    [data-theme=dark] .help-open:hover{filter:brightness(1.08)}
+    .help-open[aria-expanded=true]{display:none}
+    @media (max-width:1023px){.help-open{bottom:104px;right:14px}}
+    .help{position:fixed;right:18px;bottom:18px;z-index:50;width:min(430px,calc(100vw - 24px));height:min(640px,calc(100vh - 96px));display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--dock);overflow:hidden}
+    .help[hidden]{display:none}
+    .help-head{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--line)}
+    .help-head b{margin-right:auto;font-size:1.05rem}
+    .help-head .linkbtn{display:inline;font-size:.9rem}
+    .help-head .icon-btn{width:36px;height:36px}
+    .help-log{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+    .help-msg{max-width:92%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+    .help-msg.ai{align-self:flex-start;background:var(--wash);border-bottom-left-radius:4px}
+    .help-msg.user{align-self:flex-end;background:var(--accent-soft);border-bottom-right-radius:4px}
+    .help-msg.error{align-self:flex-start;background:var(--bad-soft);color:var(--bad)}
+    .help-msg.wait{color:var(--muted)}
+    .help-steps{margin:10px 0 0;padding:0 0 0 22px;display:grid;gap:6px;white-space:normal;font-size:.93rem}
+    .help-steps small{display:block;color:var(--muted)}
+    .help-use{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;white-space:normal}
+    .help-use button{flex:1 1 150px;min-height:38px;padding:7px 12px}
+    .help-use span{flex:1 1 100%;color:var(--muted);font-size:.9rem}
+    .help-msg img{display:block;max-width:100%;max-height:180px;margin-top:8px;border-radius:8px;border:1px solid var(--line)}
+    .help-msg .pic-gone{display:block;margin-top:6px;color:var(--muted);font-size:.85rem}
+    .help-pics{display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px 0}
+    .help-pics:empty{display:none}
+    .help-pic{position:relative}
+    .help-pic img{display:block;width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+    .help-pic button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;background:var(--ink);color:var(--surface);border:0;font-size:15px;line-height:1}
+    .help.over{outline:3px dashed var(--accent);outline-offset:-6px}
+    .help-form .icon-btn{align-self:flex-end;width:46px;height:46px}
+    .help-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 14px 8px}
+    .help-chips:empty{display:none}
+    .help-chips .pill{white-space:normal;text-align:left;border-radius:14px}
+    .help-form{display:flex;gap:8px;align-items:flex-end;padding:8px 12px 6px;border-top:1px solid var(--line)}
+    .help-form textarea{flex:1;min-height:46px;max-height:140px;resize:none}
+    .help-form button{flex:none}
+    .help-note{margin:0;padding:0 14px 10px;color:var(--muted);font-size:.8rem}
+    @media (max-width:560px){.help{right:8px;left:8px;bottom:8px;width:auto;height:min(640px,calc(100vh - 70px))}}
+    /* types of testing: compact chips; what each one checks is in its tooltip */
+    #typesBox[open] > summary{margin-bottom:4px}
+    .types{display:flex;flex-wrap:wrap;gap:8px}
+    .types legend{width:100%}
+    .type{position:relative;padding:8px 14px 8px 34px;border-radius:999px;font-weight:600;font-size:.9rem}
+    .type input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+    .type span span{display:none}
+    .type::before{content:"";position:absolute;left:12px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:2px solid var(--field)}
+    .type:has(input:checked){background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+    .type:has(input:checked)::before{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 2px var(--surface)}
+    .type:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+    /* sign-in code choices: two compact options side by side */
+    .modes.compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .modes.compact .mode{display:flex;flex-direction:column;padding:10px 38px 10px 14px}
+    .modes.compact .mode .ico{display:none}
+    .modes.compact .mode b{font-size:.95rem}
+    .modes.compact .mode span:not(.ico){font-size:.9rem}
+    .modes.compact .mode::after{top:11px;right:12px;width:16px;height:16px}
+    .modes.compact .mode:has(input:checked)::before{top:15px;right:15px;width:8px;height:4px}
+    @media (max-width:640px){.modes.compact{grid-template-columns:1fr}}
+    /* ---- test steps: a compact timeline ---- */
+    .steps-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+    .steps-head h3{margin:0;font-size:1.02rem;display:flex;align-items:center;gap:8px}
+    .steps-count{font-size:.9rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+    .steps-count:empty{display:none}
+    .steps-title{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+    .clear-all{display:inline-flex;align-items:center;gap:6px;min-height:0;padding:5px 12px;border-radius:999px;font-size:.88rem;font-weight:650;background:transparent;color:var(--bad);border:1px solid var(--bad)}
+    .clear-all:hover{background:var(--bad-soft)}
+    .clear-all[hidden],.clear-confirm[hidden],.clear-note[hidden]{display:none}
+    .clear-confirm{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:10px;padding:12px 14px;border:1px solid var(--bad);border-left-width:4px;border-radius:12px;background:var(--bad-soft)}
+    .clear-confirm-btns{display:flex;flex-wrap:wrap;gap:8px}
+    .clear-confirm button{min-height:0;padding:8px 14px}
+    .danger-btn{background:var(--bad);color:var(--surface);border:1px solid var(--bad);font-weight:700}
+    .danger-btn:hover{filter:brightness(1.08)}
+    .clear-note{margin:10px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--hover)}
+    .clear-note .linkbtn{display:inline;margin-left:6px}
+    .steps-load{display:flex;gap:6px;align-items:center;flex:1 1 260px;max-width:420px}
+    .steps-load select{padding:8px 10px;font-size:.9rem}
+    .icon-mini{flex:none;width:34px;height:34px;min-height:0;padding:0;display:grid;place-items:center;border-radius:9px;background:transparent;color:var(--muted);border:1px solid transparent}
+    .icon-mini:hover{background:var(--wash);color:var(--ink)}
+    .icon-mini.danger:hover{color:var(--bad);background:var(--bad-soft)}
+    .icon-mini:disabled{opacity:.3;background:transparent}
+    .steps{gap:0;margin-top:10px}
+    .step{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 12px;padding:0 0 12px;border:0;background:none;border-radius:0}
+    .step::before{content:"";position:absolute;left:16px;top:34px;bottom:0;width:2px;background:var(--line)}
+    .step:last-child::before{display:none}
+    .step-num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9rem;background:var(--accent-soft);color:var(--accent);position:relative;z-index:1;margin-top:6px}
+    .step.empty .step-num{background:var(--wash);color:var(--muted)}
+    .step-body{min-width:0;padding:10px 12px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:border-color .15s,box-shadow .15s}
+    .step:focus-within .step-body{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+    .step-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .step label.step-lab{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:.9rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+    .step textarea{min-height:46px;resize:none;overflow:hidden;padding:8px 10px;font-size:.95rem;line-height:1.4}
+    .req-chip{padding:1px 7px;border-radius:6px;background:var(--accent);color:var(--on-accent);font-size:.9rem;letter-spacing:0;text-transform:none}
+    .step-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .meta-pill{display:inline-flex;align-items:center;gap:6px;margin:0;padding:3px 4px 3px 10px;border:1px solid var(--line);border-radius:999px;font-size:.9rem;font-weight:600;color:var(--muted);background:var(--hover)}
+    .meta-pill svg{flex:none}
+    .meta-pill select,.meta-pill input{width:auto;padding:3px 6px;border:0;border-radius:999px;background:transparent;font-size:.9rem;font-weight:600;color:var(--ink)}
+    .meta-pill input{width:58px;text-align:right}
+    .meta-pill:focus-within{border-color:var(--accent)}
+    .step-meta{align-items:center}
+    .step-tools{display:flex;gap:0;margin-left:auto}
+    .save-row{display:flex;gap:10px;margin-top:6px}
+    .save-row input{flex:1;min-width:0}
+    .step-grip{cursor:grab}
+    .step.dragging{opacity:.45}
+    .step.drop-before .step-body{box-shadow:0 -3px 0 var(--accent)}
+    .step.drop-after .step-body{box-shadow:0 3px 0 var(--accent)}
+    .add-step{width:calc(100% - 46px);margin:2px 0 0 46px;padding:12px;min-height:44px;border:2px dashed var(--field);border-radius:12px;background:transparent;color:var(--accent);font-weight:700}
+    .add-step:hover{border-color:var(--accent);background:var(--accent-soft)}
+    .steps-foot{margin-top:16px;padding-top:4px;border-top:1px solid var(--line)}
+    .steps-foot .bar{justify-content:space-between;margin-top:6px}
+    .steps-foot .linkbtn{display:inline}
+    @media (max-width:640px){
+      .step{grid-template-columns:28px minmax(0,1fr);gap:0 8px}
+      .step-num{width:28px;height:28px;font-size:.88rem}
+      .step::before{left:13px}
+      .step-grid{grid-template-columns:1fr}
+      .step-tools{width:100%;justify-content:flex-end}
+      .add-step{width:100%;margin-left:0}
+    }
+    /* ---- blocks shared by all tabs ---- */
+    .shared-block{position:relative}
+    .shared-pill{float:right;margin:2px 0 6px 10px;padding:2px 9px;border-radius:999px;font-size:.9rem;font-weight:700;letter-spacing:.02em;color:var(--accent);background:var(--accent-soft);cursor:help}
+    .doc-picker .shared-pill{float:none;display:inline-block;margin:0 0 8px}
+    /* the "Shared by all tabs" card, at the end of every tab */
+    .shared-intro{margin:-2px 0 6px}
+    .shared-card .shared-group + .shared-group{margin-top:18px;padding-top:6px;border-top:1px solid var(--line)}
+    .shared-card h3.group:first-child{margin-top:12px}
+    .shared-card .shared-block > .option:first-child,.shared-card .shared-group > .option:first-child{border-top:0;margin-top:4px}
+    .shared-card .doc-picker{margin-top:14px}
+    /* calmer page: smaller title, quieter cards */
+    .shell{padding-top:28px}
+    h1{font-size:1.5rem}
+    .intro{margin-bottom:2px}
+    .card{border-radius:14px}
+    .card:first-child{margin-top:18px}
+    /* Start button: under the checklist on wide screens, a bar at the bottom on small ones */
+    .ready .runbar{position:static;margin:14px -24px -22px;padding:14px 24px 20px;border:0;border-top:1px solid var(--line);border-radius:0 0 14px 14px;box-shadow:none;background:transparent}
+    .ready .runbar-row{flex-wrap:wrap;gap:10px}
+    .ready .status{flex:1 1 100%;color:var(--muted);font-size:.9rem}
+    .ready .status:empty{display:none}
+    .ready .runbar-row button{flex:1 1 auto;min-height:46px}
+    .ready .keys{order:3;flex-basis:100%;text-align:center}
+    .ready .keys::before{content:"or press "}
+    @media (min-width:1024px){.ready .status.idle-hint{display:none}}
+    @media (max-width:1023px){
+      .ready .runbar{position:fixed;left:14px;right:14px;bottom:10px;z-index:6;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--dock)}
+      .ready .runbar-row{flex-wrap:nowrap}
+      .ready .status{flex:1 1 auto}
+      .ready .keys{order:0;flex-basis:auto}
+      .ready .runbar-row button{flex:none}
+      body{padding-bottom:96px}
+    }
+    @media (max-width:640px){
+      .ready .runbar{left:8px;right:8px;bottom:8px}
+      .ready .runbar-row{flex-wrap:wrap}
+      .ready .runbar-row button{flex:1 1 100%}
+      body{padding-bottom:150px}
+    }
+    /* step by step */
+    .wizard{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:20px 0 4px;scroll-margin-top:84px}
+    .wsteps{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap;flex:1 1 auto}
+    .wstep{position:relative;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:6px 16px 6px 7px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-weight:650;font-size:.93rem}
+    .wstep:hover{background:var(--hover);color:var(--ink)}
+    .wnum{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--wash);color:var(--muted);font-size:.84rem;font-weight:700}
+    .wstep.done .wnum{background:var(--good-soft);color:var(--good)}
+    .wstep.todo .wnum{background:var(--warn-soft);color:var(--warn)}
+    .wstep[aria-current="step"]{color:var(--ink);border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+    .wstep[aria-current="step"] .wnum{background:var(--accent);color:var(--on-accent)}
+    .wtoggle{flex:none;font-size:.9rem}
+    .wizard-foot{display:none}
+    .steps-mode .wizard-foot{display:flex;gap:12px;justify-content:space-between;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+    .steps-mode .wizard-foot .wnext{margin-left:auto;min-height:46px;padding-left:22px;padding-right:22px}
+    .steps-mode form > section.wz-off{display:none}
+    .steps-mode form > section.card{margin-top:14px}
+    .steps-mode form > section .card-head .num{display:none}
+    .steps-mode form > section .card-head h2{font-size:1.25rem}
+    @media (max-width:640px){
+      .wizard{margin-top:14px}
+      .wsteps{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px;scrollbar-width:none;min-width:0;flex:1 1 100%}
+      .wsteps li{flex:none}
+      .wstep{white-space:nowrap;padding-right:13px;font-size:.88rem}
+      .kind{white-space:normal;font-size:.74rem;padding:8px 2px 7px}
+      .wizard .wtoggle{margin-left:2px}
+      .wizard-foot .wnext{flex:1}
+    }
+
+    /* account menu in the top bar */
+    .user-menu{position:relative;flex:none}
+    .user-menu summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:650;font-size:.92rem;min-height:40px}
+    .user-menu summary::-webkit-details-marker{display:none}
+    .user-menu summary:hover{background:var(--wash)}
+    .user-menu summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .user-menu[open] summary svg{transform:rotate(180deg)}
+    .user-dot{width:30px;height:30px;border-radius:50%;background:var(--cta);color:var(--on-accent);display:grid;place-items:center;font-weight:750;font-size:.9rem}
+    .user-name{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:240px;padding:6px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 44px #00000040;display:grid;gap:2px}
+    .menu-who{padding:10px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;display:grid;min-width:0}
+    .menu-who b,.menu-who small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .menu-who small{color:var(--muted);font-size:.85rem}
+    .menu a,.menu button{display:block;width:100%;text-align:left;padding:9px 12px;min-height:40px;border-radius:9px;background:none;border:0;color:var(--ink);font:inherit;font-weight:600;font-size:.95rem;text-decoration:none;box-shadow:none;cursor:pointer}
+    .menu a:hover,.menu button:hover{background:var(--wash)}
+    .menu button{color:var(--bad)}
+    @media (max-width:1500px){.user-name{display:none}.user-menu summary{padding-right:6px}}
+    #aiChip{max-width:270px;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:1.9}
+    #aiChip::before{display:inline-block;margin-right:7px}
+    @media (max-width:1320px){.top .brand span:not(.logo){display:none}}
+    @media (max-width:640px){#aiChip{max-width:150px;flex:0 1 auto;min-width:0}.menu{min-width:220px;max-width:calc(100vw - 28px)}}
+
+    /* the AI key bar: one slim line */
+    .ai-pick{padding:10px 16px;margin:14px 0 4px;border-radius:14px}
+    .ai-pick-row{gap:8px 12px}
+    .ai-pick-ico{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--wash);color:var(--accent)}
+    .ai-pick-ico svg{width:18px;height:18px}
+    .ai-pick-row select{min-width:220px;flex:0 1 340px;padding:8px 12px;min-height:40px}
+    .ai-pick-row .ai-pick-other{margin:0 0 0 auto;font-size:.92rem;cursor:pointer}
+    .ai-pick-other input{appearance:none;-webkit-appearance:none;flex:none;width:40px;height:24px;border-radius:999px;border:1px solid var(--field);background:var(--wash);position:relative;padding:0;cursor:pointer;transition:background-color .15s ease}
+    .ai-pick-other input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--field);transition:transform .15s ease,background-color .15s ease}
+    .ai-pick-other input:checked{background:var(--accent);border-color:var(--accent)}
+    .ai-pick-other input:checked::after{transform:translateX(16px);background:var(--on-accent)}
+    .ai-pick-other input:disabled{opacity:.5;cursor:not-allowed}
+    .ai-pick p{margin:6px 0 0 44px;font-size:.85rem}
+    @media (max-width:700px){.ai-pick-row .ai-pick-other{margin-left:0}.ai-pick-row select{flex:1 1 100%}.ai-pick p{margin-left:0}}
+
+    /* previous runs: a list instead of a cramped table */
+    .runlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px;max-height:560px;overflow:auto}
+    .run{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+    .run:hover{border-color:var(--field)}
+    .run-target{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem}
+    .run-meta{grid-column:1/-1;color:var(--muted);font-size:.84rem}
+    .run .tag{font-size:.78rem;padding:2px 8px}
+    .run-foot{grid-column:1/-1;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin-top:4px;font-size:.9rem}
+    .run-foot .bugs{margin-right:auto;font-weight:650}
+    .run-foot .bugs.none{color:var(--muted);font-weight:500}
+    .run-foot a,.run-foot .linkbtn{font-weight:650;font-size:.9rem}
+
+    /* form cards: a clear header, a status badge, and a highlight on the card being filled in */
+    .layout form > section.card{padding:0 0 22px;transition:border-color .15s ease,box-shadow .15s ease}
+    .layout form > section.card > *{margin-left:24px;margin-right:24px}
+    .layout form > section.card > .card-head{margin:0;padding:18px 24px 14px;gap:14px;border-radius:14px 14px 0 0;background:linear-gradient(180deg,var(--wash),transparent)}
+    .layout form > section.card > .card-head + :not(.shared-intro){margin-top:6px}
+    .layout form > section.card:focus-within{border-color:var(--accent);box-shadow:var(--shadow),0 0 0 3px var(--ring)}
+    .layout form .card-head .num,.steps-mode form > section .card-head .num{display:grid;width:36px;height:36px;border-radius:11px;background:var(--cta);color:var(--on-accent);font-size:1rem;font-weight:750;box-shadow:0 6px 16px var(--ring)}
+    .layout form .card-head .num.ok{background:var(--good-soft);color:var(--good);box-shadow:none;border:1px solid var(--good)}
+    .layout form .card-head h2,.steps-mode form > section .card-head h2{font-size:1.2rem;letter-spacing:-.015em}
+    .layout form > section.card > .shared-intro{margin:-12px 24px 14px 74px;font-size:.88rem}
+    .callout{background:var(--wash);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 14px;font-size:.88rem;margin-top:14px;margin-bottom:14px}
+    details.more summary{list-style:none;display:flex;align-items:center;gap:8px;padding:11px 14px;margin-top:8px;border-radius:10px;background:var(--wash);border:1px solid transparent}
+    details.more summary::-webkit-details-marker{display:none}
+    details.more summary::before{content:"";flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s ease;margin:0 4px 0 2px}
+    details.more[open] summary::before{transform:rotate(45deg)}
+    details.more summary:hover{border-color:var(--field);color:var(--ink)}
+    details.more summary .opt{margin-left:auto}
+    @media (max-width:640px){
+      .layout form > section.card > *{margin-left:16px;margin-right:16px}
+      .layout form > section.card > .card-head{padding:14px 16px 12px}
+      .layout form > section.card > .shared-intro{margin:-10px 16px 12px 66px}
+    }
+
+    /* a wrong field: red border and the reason under it */
+    .field-error{color:var(--bad);font-size:.85rem;font-weight:500;margin:5px 0 0}
+    input[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--bad)}
+    input[aria-invalid="true"]:focus-visible,textarea[aria-invalid="true"]:focus-visible{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
+
+    /* tick-box rows: each choice is its own tile, lit up when it is on */
+    .layout form label.option{border:1px solid var(--line)!important;border-radius:12px;padding:12px 14px;margin-top:8px;background:var(--surface);align-items:flex-start;transition:border-color .15s ease,background-color .15s ease}
+    .layout form label.option:hover{border-color:var(--field)!important;background:var(--surface)}
+    .layout form label.option:has(input:checked){border-color:var(--accent)!important;background:var(--accent-soft)}
+    .layout form label.option:has(input:disabled){opacity:.8}
+    .layout form label.option input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:22px;height:22px;margin:1px 0 0;border:2px solid var(--field);border-radius:7px;background:var(--field-bg,transparent);cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+    .layout form label.option input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+    .layout form label.option input[type=checkbox]:checked::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid var(--on-accent);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+    .layout form label.option input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .layout form label.option input[type=checkbox]:disabled{cursor:default}
+    .layout form h3.group{display:flex;align-items:center;gap:12px;margin:22px 0 2px;font-size:.8rem}
+    .layout form h3.group::after{content:"";flex:1;height:1px;background:var(--line)}
+    .layout form .folder-row button,.layout form button.ghost{border-radius:10px}
+
+    /* ---- compact layout: more of the form on one screen ---- */
+    :root{font-size:15.5px}
+    .top-in{min-height:52px;padding:6px 20px}
+    .kinds{margin:-6px auto -7px 0}
+    .shell{padding-top:16px}
+    .intro{display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap;margin-bottom:0}
+    .intro h1{font-size:1.4rem;margin:0}
+    .intro p{font-size:.9rem;max-width:none}
+    .wizard{margin:12px 0 0}
+    .wstep{min-height:38px;padding:4px 14px 4px 5px}
+    .wstep[aria-current="step"]{box-shadow:none;background:var(--accent-soft)}
+    .layout form > section.card,.steps-mode form > section.card{margin-top:10px;padding-bottom:18px}
+    .layout form > section.card > .card-head{padding:14px 22px 10px;gap:12px}
+    .layout form > section.card > *{margin-left:22px;margin-right:22px}
+    .layout form > section.card > .card-head{margin:0}
+    .layout form .card-head .num,.steps-mode form > section .card-head .num{width:32px;height:32px;border-radius:10px;font-size:.95rem}
+    .layout form .card-head h2,.steps-mode form > section .card-head h2{font-size:1.12rem}
+    .layout form > section.card > .shared-intro{margin:-10px 22px 10px 66px}
+    .steps-mode .wizard-foot{margin-top:18px;padding-top:14px}
+    label{margin-top:12px}
+
+    /* the side panel fits the screen: no scrollbar of its own for the checklist and Start */
+    @media (min-width:1024px){
+      .side{top:62px;max-height:calc(100vh - 72px);scrollbar-width:none;padding-top:10px}
+      .side::-webkit-scrollbar{display:none}
+    }
+    .side .card{padding:16px 20px;margin:0 0 12px}
+    .ready-list{margin-top:6px}
+    .ready-list button{padding:5px 10px;font-size:.92rem}
+    .ready-list small{font-size:.84rem}
+    @media (min-width:1024px){
+      .ready .runbar{margin:10px -20px -16px;padding:12px 20px 14px}
+      .ready .keys{display:none}
+      .ready .runbar-row button{min-height:44px}
+    }
+
+    /* the AI key chooser opens from the chip in the top bar */
+    .ai-menu summary.chip{cursor:pointer;list-style:none;min-height:36px;padding:4px 12px;font-weight:600;max-width:300px}
+    .ai-menu summary.chip::-webkit-details-marker{display:none}
+    .ai-menu summary.chip::after{content:"";flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 2px 0 8px;opacity:.7}
+    #aiChip{display:inline-flex;line-height:1.3;white-space:nowrap}
+    #aiChip::before{margin-right:0;flex:none}
+    .ai-pop{width:340px;max-width:calc(100vw - 28px);padding:14px;gap:8px}
+    .ai-pop>label:first-child{margin:0;font-weight:650;font-size:.9rem}
+    .ai-pop select{width:100%;padding:8px 12px;min-height:40px}
+    .ai-pop .ai-pick-other{display:flex;gap:10px;align-items:center;margin:4px 0 0;font-weight:500;font-size:.92rem;cursor:pointer}
+    .ai-pop p{margin:0;font-size:.84rem}
+    .ai-pop>a{padding:8px 0 0;min-height:0;border-top:1px solid var(--line);border-radius:0;color:var(--accent);font-size:.9rem;margin-top:4px}
+    .ai-pop>a:hover{background:none;text-decoration:underline}
+    @media (max-width:640px){.ai-menu{min-width:0;flex:0 1 auto}.ai-menu summary.chip{max-width:150px}.ai-pop{right:auto;left:0}}
+
+    /* the help button: a round icon, so it does not sit on top of the Start panel */
+    .help-open{width:48px;height:48px;min-height:0;padding:0;justify-content:center;border-radius:50%}
+    .help-open span{display:none}
+    @media (min-width:1500px){.help-open{width:auto;padding:10px 18px;border-radius:999px}.help-open span{display:inline}}
+  </style>
+  <link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <div class="brand">
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M7.8 10.6l1.9 1.9 3.4-3.6"/></svg></span>
+        <span>Universal Website QA Agent</span>
+      </div>
+      <!-- Which of the user's own saved AI keys runs the tests, and whether another takes over when it does not work -->
+      <details class="user-menu ai-menu" id="aiMenu">
+        <summary id="aiChip" class="chip" title="Choose the AI key for your tests" hidden></summary>
+        <div class="menu ai-pop" id="aiPick" hidden>
+          <label for="aiPickKey" id="aiPickTitle">AI key for my tests</label>
+          <select id="aiPickKey"></select>
+          <label class="ai-pick-other" for="aiPickOther"><input type="checkbox" id="aiPickOther">Switch to my other keys if it fails</label>
+          <p class="muted" id="aiPickNote"></p>
+          <a id="aiManage" href="/account.html">Manage my AI keys</a>
+        </div>
+      </details>
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+      <details class="user-menu" id="userMenu" hidden>
+        <summary title="Account menu"><span class="user-dot" id="userInitial" aria-hidden="true"></span><span class="user-name" id="userName"></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="menu">
+          <div class="menu-who"><b id="menuName"></b><small id="menuEmail"></small></div>
+          <a id="accountLink" href="/account.html">My account and AI keys</a>
+          <a id="adminLink" href="/admin" hidden>Admin: users</a>
+          <button type="button" id="logoutButton">Sign out</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <div class="shell">
+    <div class="pagebar">
+    <details class="kind-menu" id="kindMenu">
+      <summary id="kindNow" title="Choose what to test"></summary>
+    <div class="kinds" role="listbox" aria-label="What do you want to test?">
+      <button type="button" role="option" class="kind on" id="kindWebsite" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span><b>Test a website</b><small>A live site, in a real browser</small></span></button>
+      <button type="button" role="option" class="kind" id="kindReview" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><span><b>Review &amp; test code</b><small>The code in a folder, and its tests</small></span></button>
+      <button type="button" role="option" class="kind" id="kindTogether" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg><span><b>Frontend + backend</b><small>Both parts of a project, running together</small></span></button>
+    </div>
+    </details>
+      <div class="views" role="tablist" aria-label="Views of this page">
+        <button type="button" role="tab" data-pane-tab="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New test</button>
+        <button type="button" role="tab" data-pane-tab="result"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg>Result<i class="live-dot" aria-hidden="true"></i></button>
+        <button type="button" role="tab" data-pane-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Previous runs<span class="count" id="histCount" hidden></span></button>
+      </div>
+    </div>
+  <div class="intro">
+    <h1 id="introTitle">New test run</h1>
+    <p class="muted" id="introText">Tests a website in a real browser and gives you the bugs as an Excel sheet and a Word report. Use it only on sites you are allowed to test.</p>
+  </div>
+
+  <main class="layout">
+<form id="scan-form">
+    <section class="card" id="sec-site" aria-labelledby="h-site">
+      <div class="card-head"><span class="num" id="num-site" aria-hidden="true">1</span><h2 id="h-site">Website</h2></div>
+      <p class="muted small shared-intro">The site to test. The test browser opens this address first.</p>
+      <div class="row wide-first">
+        <div>
+          <label for="url">Website address <span class="opt">(the sign-in page, or the home page)</span></label>
+          <input id="url" name="url" type="url" required autocomplete="off" placeholder="https://staging.yourapp.com">
+        </div>
+        <div>
+          <label for="environment">Type of site</label>
+          <select id="environment" name="environment">
+            <option value="staging" selected>Staging / QA</option>
+            <option value="local">Local development</option>
+            <option value="production">Production (read-only)</option>
+          </select>
+        </div>
+      </div>
+      <div id="recentSites" class="chips" hidden></div>
+    </section>
+
+    <section class="card" id="sec-test" aria-labelledby="h-test">
+      <div class="card-head"><span class="num" id="num-test" aria-hidden="true">2</span><h2 id="h-test">What to test</h2></div>
+      
+      <fieldset class="modes">
+        <legend class="muted" style="padding:0;margin-bottom:8px">Choose one way of testing.</legend>
+        <label class="mode" data-icon="globe"><input type="radio" name="mode" id="modeExplore" value="explore" checked>
+          <b>Explore the whole site</b><span>Opens every page, clicks the buttons, checks the numbers.</span></label>
+        <label class="mode" data-icon="page"><input type="radio" name="mode" id="modePage" value="page">
+          <b>Explore one page</b><span>Tests only the page you name.</span></label>
+        <label class="mode" data-icon="list"><input type="radio" name="mode" id="modeScenario" value="scenario">
+          <b>Run my test steps</b><span>Your steps, each marked PASS, FAIL or BLOCKED.</span></label>
+      </fieldset>
+
+      <div id="pagePanel" hidden>
+        <fieldset class="modes">
+          <legend style="padding:0;margin-bottom:8px;font-weight:650">Which page? Tell the tool in one of two ways.</legend>
+          <label class="mode" data-icon="name"><input type="radio" name="pageBy" id="pageByName" value="name" checked>
+            <b>By its name</b><span>The name shown in the site's menu, for example Leads.</span></label>
+          <label class="mode" data-icon="link"><input type="radio" name="pageBy" id="pageByUrl" value="url">
+            <b>By its URL</b><span>The address of the page, copied from the browser.</span></label>
+        </fieldset>
+        <div id="pageNameBox">
+          <label for="pageName">Page name</label>
+          <input id="pageName" maxlength="80" autocomplete="off" placeholder="For example: Leads">
+        </div>
+        <div id="pageUrlBox" hidden>
+          <label for="pageUrl">Page URL <span class="opt">(must be on the same website as above)</span></label>
+          <input id="pageUrl" type="text" inputmode="url" maxlength="2048" autocomplete="off" placeholder="https://staging.yourapp.com/leads">
+        </div>
+      </div>
+
+      <div id="explorePanel">
+        
+        <details class="more" id="typesBox"><summary>Test types and depth <span class="opt" id="typesSummary">all 5 types · full sweep</span></summary>
+        <fieldset class="types" id="testTypes">
+          <legend>Types of testing <span class="opt">(choose one or more)</span></legend>
+          <label class="type"><input type="checkbox" value="functional" checked><span><b>Functional</b><span>Buttons, forms, saved data, numbers that must match, failed requests.</span></span></label>
+          <label class="type"><input type="checkbox" value="ui" checked><span><b>UI and usability</b><span>Broken images, cut-off text, raw values on screen, sideways scrolling.</span></span></label>
+          <label class="type"><input type="checkbox" value="accessibility" checked><span><b>Accessibility</b><span>Buttons without a name, form fields without a label.</span></span></label>
+          <label class="type"><input type="checkbox" value="security" checked><span><b>Security</b><span>HTTPS, security headers, cookie flags, where the login token is kept, script text in fields.</span></span></label>
+          <label class="type"><input type="checkbox" value="performance" checked><span><b>Performance</b><span>Slow pages, slow data requests, very heavy pages.</span></span></label>
+        </fieldset>
+        <div class="chips"><span>Quick choice:</span><button type="button" class="pill" data-types="functional,ui,accessibility,security,performance">Everything</button><button type="button" class="pill" data-types="functional">Functional only</button><button type="button" class="pill" data-types="ui,accessibility,security,performance">Non-functional only</button><button type="button" class="pill" data-types="security">Security only</button></div>
+        <label class="option"><input id="fullSweep" type="checkbox" checked>
+          <span><b>Full sweep</b><span id="sweepHint">Open every page and click every button before the data checks. A large site can take an hour or more. Untick for a shorter run.</span></span></label>
+        </details>
+      </div>
+
+      <div id="scenarioPanel" hidden>
+        <div class="describe">
+          <label for="describeText">Describe what to test, in your own words
+            <span class="hint">For example: open settings, then inventory management, click Inventory at the top right (it opens a new tab), try every filter and add an item. Sign-in is done for you.</span></label>
+          <textarea id="describeText" rows="3" maxlength="4000" placeholder="What should the tester do, in any words…"></textarea>
+          <div class="bar">
+            <button type="button" id="describeSplit">Turn into steps</button>
+            <span id="describeNote" class="muted" role="status"></span>
+          </div>
+          <div id="describeChoice" class="doc-choice" hidden></div>
+          <div class="describe-or"><span>or make the steps from a document</span></div>
+          <div class="shared-slot" data-slot="doc" data-kind="website"><div class="doc-picker shared-block" id="sharedDoc">
+            <input type="file" id="reqFile" class="visually-hidden doc-input" accept=".docx,.xlsx,.csv,.txt,.md,.pdf" multiple>
+            <label for="reqFile" class="drop">
+              <span class="drop-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></span>
+              <span class="drop-text"><b class="drop-title">Upload requirement documents</b> <span class="opt">(optional)</span>
+              <span class="drop-how">Drop files here, or <u>choose files</u></span>
+              <span class="drop-types" aria-label="File types: Word, Excel, CSV, text, Markdown, PDF"><i>Word</i><i>Excel</i><i>CSV</i><i>TXT</i><i>MD</i><i>PDF</i></span>
+              <span class="drop-files" hidden></span>
+              <span class="drop-what">Up to 10 files, 20 MB together. They are read first, then turned into test steps; every tab tests against them. Their text is sent to the AI (for a scanned PDF, pictures of its pages); the files are not kept.</span></span>
+            </label>
+            <div id="reqResult" class="doc-result" role="status" hidden></div>
+            <div class="bar doc-bar">
+              <button type="button" class="ghost" id="reqMake" hidden>Read it again</button>
+              <button type="button" class="linkbtn" id="reqClear" hidden>Remove</button>
+            </div>
+            <p id="reqNote" class="muted" role="status"></p>
+            <details id="reqBox" class="more" hidden><summary id="reqSummary">Requirements</summary><ol id="reqList" class="req-list"></ol></details>
+          </div></div>
+        </div>
+        <div class="steps-head">
+          <div class="steps-title">
+            <h3 id="h-steps">Your steps <span class="steps-count" id="stepsCount"></span></h3>
+            <button type="button" class="clear-all" id="clearScenario" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg>Delete all steps</button>
+          </div>
+          <div class="steps-load">
+            <select id="savedScenarios" aria-label="Load saved steps or an example"></select>
+            <button type="button" class="icon-mini danger" id="deleteScenario" title="Delete the chosen saved steps" aria-label="Delete the chosen saved steps"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+          </div>
+        </div>
+        <div id="clearConfirm" class="clear-confirm" role="alertdialog" aria-labelledby="clearAsk" hidden>
+          <span id="clearAsk"></span>
+          <span class="clear-confirm-btns"><button type="button" class="danger-btn" id="clearYes">Yes, delete them</button><button type="button" class="ghost" id="clearNo">Keep them</button></span>
+        </div>
+        <p id="clearNote" class="clear-note" role="status" hidden></p>
+        <p class="muted small">They run strictly in this order (the full sweep is skipped). Drag a step by its handle to move it. A step written as a long story is split by itself when the run starts.</p>
+        <ol id="steps" class="steps" aria-labelledby="h-steps"></ol>
+        <button type="button" class="add-step" id="addStep"><span aria-hidden="true">+</span> Add a step</button>
+        <div class="steps-foot">
+          <label for="scenarioName">Save these steps as <span class="opt">(optional)</span></label>
+          <div class="save-row">
+            <input id="scenarioName" maxlength="120" autocomplete="off" placeholder="For example: Create and run an automation workflow">
+            <button type="button" class="ghost" id="saveScenario">Save</button>
+          </div>
+          <div class="bar"><span id="scenarioNote" class="muted" role="status"></span></div>
+        </div>
+        <label class="option"><input id="stopOnFail" type="checkbox" checked>
+          <span><b>Stop at the first step that does not pass</b><span>Later steps usually depend on it. They are reported as NOT RUN.</span></span></label>
+        <div id="secondUser" class="second" hidden>
+          <p><b>Second user</b> <span class="muted">A step is set to the second user. They get their own browser window, so both users stay signed in.</span></p>
+          <div class="row">
+            <div>
+              <label for="username2">Username or email</label>
+              <input id="username2" autocomplete="off" placeholder="Second test account">
+            </div>
+            <div>
+              <label for="password2">Password</label>
+              <div class="secret">
+                <input id="password2" type="password" autocomplete="new-password">
+                <button type="button" class="reveal" data-target="password2" aria-label="Show second password" aria-pressed="false" title="Show second password"></button>
+              </div>
+            </div>
+          </div>
+          <fieldset class="modes compact">
+            <legend style="padding:0;margin:16px 0 8px;font-weight:650">Second user's sign-in code (OTP): when the site asks for one</legend>
+            <label class="mode" data-icon="inbox"><input type="radio" name="codeFrom2" value="inbox" checked>
+              <b>Fetch it from the email inbox</b><span id="codeFrom2InboxHint">The tool reads the code from the account's yopmail inbox and enters it.</span></label>
+            <label class="mode" data-icon="signin"><input type="radio" name="codeFrom2" value="manual">
+              <b>I will enter it myself</b><span>Type it in the box that appears in the test browser, or on this page.</span></label>
+          </fieldset>
+          <label for="totpSecret2">Authenticator setup key <span class="opt">(optional)</span>
+            <span class="hint">Leave empty if this user has no 2FA, or to type the code when asked.</span></label>
+          <div class="secret">
+            <input id="totpSecret2" type="password" autocomplete="off">
+            <button type="button" class="reveal" data-target="totpSecret2" aria-label="Show second setup key" aria-pressed="false" title="Show second setup key"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card shared-card" id="sec-shared" aria-labelledby="h-shared">
+      <div class="card-head"><span class="num" id="num-shared" aria-hidden="true">3</span><h2 id="h-shared">Sign-in</h2></div>
+      <p class="muted small shared-intro">Used by every tab: fill it in once.</p>
+      <div class="shared-group">
+      <div class="shared-slot" data-slot="account" data-kind="website"><div class="shared-block" id="sharedAccount">
+      <fieldset class="modes">
+        <legend class="muted" style="padding:0;margin-bottom:8px">Do you want to sign in or register?</legend>
+        <label class="mode" data-icon="signin"><input type="radio" name="account" id="accountSignin" value="signin" checked>
+          <b>Sign in</b><span>I already have a test account on this site.</span></label>
+        <label class="mode" data-icon="register"><input type="radio" name="account" id="accountRegister" value="register">
+          <b>Register</b><span>Create a new account for this test.</span></label>
+        <label class="mode" data-icon="open"><input type="radio" name="account" id="accountNone" value="none">
+          <b>No account needed</b><span>The site can be used without signing in.</span></label>
+      </fieldset>
+      <p class="muted callout" id="accountNote">Passwords and codes stay on this computer: they are not sent to the AI and not written to any report.</p>
+      <div id="signinPanel">
+      <div class="row">
+        <div>
+          <label for="username">Username or email</label>
+          <input id="username" name="username" autocomplete="off" placeholder="Test account">
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <div class="secret">
+            <input id="password" name="password" type="password" autocomplete="new-password">
+            <button type="button" class="reveal" data-target="password" aria-label="Show password" aria-pressed="false" title="Show password"></button>
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="modes compact" id="codeFromBox">
+        <legend style="padding:0;margin:16px 0 8px;font-weight:650">Sign-in code (OTP): when the site asks for one</legend>
+        <label class="mode" data-icon="inbox"><input type="radio" name="codeFrom" id="codeFromInbox" value="inbox" checked>
+          <b>Fetch it from the email inbox</b><span id="codeFromInboxHint">The tool reads the code from the account's yopmail inbox and enters it.</span></label>
+        <label class="mode" data-icon="signin"><input type="radio" name="codeFrom" id="codeFromManual" value="manual">
+          <b>I will enter it myself</b><span>Type it in the box that appears in the test browser, or on this page.</span></label>
+      </fieldset>
+
+      <details id="twoFactorBox">
+        <summary>Authenticator app codes <span class="opt">(optional)</span></summary>
+        <div class="details-body">
+          <p class="muted">Only for codes from an authenticator app (Google Authenticator, Microsoft Authenticator…). For codes sent by email or SMS, use the <b>Sign-in code (OTP)</b> choice above.</p>
+          <div class="row">
+            <div>
+              <label for="twoFactorCode">Code from your authenticator app
+                <span class="hint">If you have a current code right now.</span></label>
+              <input id="twoFactorCode" name="twoFactorCode" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="123456">
+            </div>
+            <div>
+              <label for="totpSecret">Authenticator setup key
+                <span class="hint">Codes are then made automatically.</span></label>
+              <div class="secret">
+                <input id="totpSecret" name="totpSecret" type="password" autocomplete="off" placeholder="Base32 key or otpauth:// link">
+                <button type="button" class="reveal" data-target="totpSecret" aria-label="Show setup key" aria-pressed="false" title="Show setup key"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      </div>
+
+      <div id="registerPanel" hidden>
+        <fieldset class="modes">
+          <legend style="padding:0;margin-bottom:8px;font-weight:650">Which email should the new account use?</legend>
+          <label class="mode" data-icon="inbox"><input type="radio" name="regEmail" id="regDemo" value="demo" checked>
+            <b>Demo email</b><span>A new yopmail.com address is made for this run. The sign-up form is filled with made-up data.</span></label>
+          <label class="mode" data-icon="mail"><input type="radio" name="regEmail" id="regOwn" value="own">
+            <b>My own email</b><span>You give the address of an inbox you can open.</span></label>
+        </fieldset>
+        <div class="row">
+          <div id="registerEmailBox" hidden>
+            <label for="registerEmail">Email for the new account</label>
+            <input id="registerEmail" name="registerEmail" type="email" autocomplete="off" placeholder="name@example.com">
+          </div>
+          <div>
+            <label for="registerPassword">Password for the new account <span class="opt">(optional)</span>
+              <span class="hint">Empty: one is generated and shown once in the result.</span></label>
+            <div class="secret">
+              <input id="registerPassword" type="password" autocomplete="new-password">
+              <button type="button" class="reveal" data-target="registerPassword" aria-label="Show new password" aria-pressed="false" title="Show new password"></button>
+            </div>
+          </div>
+        </div>
+        <fieldset class="modes compact" id="regCodeFromBox">
+          <legend style="padding:0;margin:16px 0 8px;font-weight:650">Verification code (OTP): when the site emails one to the new account</legend>
+          <label class="mode" data-icon="inbox"><input type="radio" name="regCodeFrom" value="inbox" checked>
+            <b>Fetch it from the email inbox</b><span id="regCodeFromInboxHint">The tool reads the code from the yopmail inbox and enters it.</span></label>
+          <label class="mode" data-icon="signin"><input type="radio" name="regCodeFrom" value="manual">
+            <b>I will enter it myself</b><span>Type it in the box that appears in the test browser, or on this page.</span></label>
+        </fieldset>
+        <p class="muted">The name, company and phone number entered in the sign-up form are different on every run and are listed in the result. Only yopmail.com inboxes can be read by the tool (they are public, so use them only for test accounts); for any other address you type the code.</p>
+      </div>
+      </div></div></div>
+    </section>
+
+    <section class="card shared-card" id="sec-extras" aria-labelledby="h-sec-extras">
+      <div class="card-head"><span class="num" aria-hidden="true">4</span><h2 id="h-sec-extras">Extras <span class="opt">(optional)</span></h2></div>
+      <p class="muted small shared-intro">Everything here can stay as it is. Used by every tab.</p>
+      <div class="shared-group" id="websiteWhatGroup">
+      <div class="shared-slot" data-slot="what" data-kind="website"><div class="shared-block" id="sharedWhat">
+        <label for="instructions">Anything specific to check? <span class="opt">(optional)</span>
+          <span class="hint">Leave it empty and the tool works out which numbers depend on which pages, then checks them.</span></label>
+        <textarea id="instructions" name="instructions" rows="3" maxlength="4000" placeholder="For example: On the staff dashboard, check each staff member's total leads against the Leads page."></textarea>
+        </div></div></div>
+      <div class="shared-group">
+      <div class="shared-slot" data-slot="safety" data-kind="website"><div class="shared-block" id="sharedSafety">
+      <label class="option"><input id="showBrowser" type="checkbox" checked>
+        <span><b>Show the test browser while it runs</b><span>Switch it off to run hidden (headless): nothing pops up and the test is a little faster. The window opens on the computer this tool runs on. Keep it on when you type a sign-in code or solve a robot check in the test browser yourself.</span></span></label>
+      <label class="option"><input id="allowMutations" type="checkbox" checked>
+        <span><b>Enter and save test data</b><span id="mutationsHint">Fills in forms, saves them and checks the data was saved. This creates real records named "QA Test …". Untick to only look and click.</span></span></label>
+      <p class="muted callout">Buttons that delete, pay or sign out are never clicked: they are listed in the report as skipped. The tool cannot promise to recognise every risky button, so run it on a test site.</p>
+      </div></div></div>
+      <div id="stepsPeek" class="steps-peek" hidden>
+        <div class="steps-peek-head"><b id="stepsPeekTitle">Your test steps</b><button type="button" class="ghost" id="stepsPeekEdit">Edit the steps</button></div>
+        <ol id="stepsPeekList" class="steps-peek-list" aria-labelledby="stepsPeekTitle" tabindex="0"></ol>
+      </div>
+      <div id="docPeek" class="doc-peek" hidden>
+        <span class="doc-peek-text"><b id="docPeekTitle">Tested against a document</b><span id="docPeekInfo" class="muted"></span></span>
+        <button type="button" class="ghost" id="docPeekChange">Change the document</button>
+      </div>
+    </section>
+  </form>
+
+  <form id="review-form" hidden>
+    <section class="card" id="sec-project" aria-labelledby="h-project">
+      <div class="card-head"><span class="num" id="num-project" aria-hidden="true">1</span><h2 id="h-project">Project</h2></div>
+      <p class="muted small shared-intro">The repository on this computer that you want checked.</p>
+      <label for="rFolder">Project folder <span class="hint">Your clone of the repository. It is never changed.</span></label>
+      <div class="code-row folder-row">
+        <input id="rFolder" autocomplete="off" spellcheck="false" placeholder="D:\Projects\my-app">
+        <button type="button" class="ghost" id="rBrowse" title="Opens the folder selection window of this computer">Browse…</button>
+      </div>
+      <p id="rInfo" class="muted" role="status"></p>
+      <div id="rRecent" class="chips" hidden></div>
+    </section>
+
+    <section class="card" id="sec-rscope" aria-labelledby="h-rscope">
+      <div class="card-head"><span class="num" aria-hidden="true">2</span><h2 id="h-rscope">What to review</h2></div>
+      <p class="muted small shared-intro">Choose how much of the code is looked at.</p>
+      <fieldset class="modes">
+        <legend class="visually-hidden">What to review</legend>
+        <label class="mode" data-icon="branch"><input type="radio" name="rscope" id="rScopeBranch" value="branch" checked>
+          <b>My branch</b><span>What your branch changed. Use before you push.</span></label>
+        <label class="mode" data-icon="cloud"><input type="radio" name="rscope" id="rScopePublished" value="published">
+          <b>A pushed branch</b><span>Someone else's branch, for example a feature branch.</span></label>
+        <label class="mode" data-icon="pencil"><input type="radio" name="rscope" id="rScopeUncommitted" value="uncommitted">
+          <b>Uncommitted changes</b><span>Only what changed since your last commit.</span></label>
+        <label class="mode" data-icon="folder"><input type="radio" name="rscope" id="rScopeAll" value="all">
+          <b>Whole project</b><span>Every file, including older problems.</span></label>
+      </fieldset>
+      <div class="row pair">
+        <div id="rBranchBox" hidden>
+          <label for="rBranch">Branch to review</label>
+          <select id="rBranch"><option value="">Choose the folder first</option></select>
+        </div>
+        <div id="rBaseBox">
+          <label for="rBase">Compare with</label>
+          <select id="rBase"><option value="">Choose the folder first</option></select>
+        </div>
+      </div>
+      <p class="muted small" id="rBaseHint">Only what changed since it split from this branch is reviewed.</p>
+      <label class="option" id="rFetchRow"><input id="rFetch" type="checkbox" checked>
+        <span><b>Get the latest pushed code first</b><span>git fetch: download only.</span></span></label>
+    </section>
+
+
+    <section class="card shared-card" id="sec-rchecks" aria-labelledby="h-rshared">
+      <div class="card-head"><span class="num" aria-hidden="true">3</span><h2 id="h-rshared">Checks</h2></div>
+      <p class="muted small shared-intro">Used by every tab: fill it in once.</p>
+      <div class="shared-group">
+      <div class="shared-slot" data-slot="checks" data-kind="review"><div class="shared-block" id="sharedChecks">
+      <h3 class="group">Read the code</h3>
+      <label class="option"><input type="checkbox" checked disabled>
+        <span><b>Secrets and risky code</b><span>Keys in the code, injection, unsafe paths, XSS, weak crypto, missing ownership checks.</span></span></label>
+      <label class="option"><input id="rPackages" type="checkbox" checked>
+        <span><b>Vulnerable packages</b><span>Sends package names and versions (not code) to npm.</span></span></label>
+      <label class="option"><input id="rAi" type="checkbox">
+        <span><b>AI review</b><span id="rAiHint">Logic and access-control flaws. Sends the changed code (secrets hidden) to the AI.</span></span></label>
+      <h3 class="group" id="sec-rrun">Run the code</h3>
+      <label class="option"><input id="rRun" type="checkbox" checked>
+        <span><b>Install, lint, type check, build and unit tests</b><span>The project's own scripts, in a temporary copy deleted afterwards. Node.js projects.</span></span></label>
+      <label class="option"><input id="rAiTests" type="checkbox">
+        <span><b>AI writes and runs extra unit tests</b><span id="rAiTestsHint">Reports only failures that are bugs in the code. Sends the changed files to the AI.</span></span></label>
+      </div></div>
+      <label for="rEnvFile">Settings file for the tests <span class="hint">Optional KEY=value file, for example a test database. Never production.</span></label>
+      <div class="code-row folder-row">
+        <input id="rEnvFile" autocomplete="off" spellcheck="false" placeholder="Optional">
+        <button type="button" class="ghost" id="rEnvBrowse">Browse…</button>
+      </div>
+      </div>
+      <div class="shared-group">
+      <div class="shared-slot" data-slot="doc" data-kind="review"></div></div>
+    </section>
+  </form>
+
+  <form id="together-form" hidden>
+    <section class="card side-card" data-side="tb" aria-labelledby="h-tb">
+      <div class="card-head"><span class="num" id="tbNum" aria-hidden="true">1</span><h2 id="h-tb">Backend</h2></div>
+      <p class="muted small shared-intro">The server part of your app.</p>
+      <label for="tbFolder">Backend folder</label>
+      <div class="code-row folder-row">
+        <input id="tbFolder" autocomplete="off" spellcheck="false" placeholder="D:\Projects\my-backend">
+        <button type="button" class="ghost" data-browse="tb">Browse…</button>
+      </div>
+      <p id="tbInfo" class="muted" role="status"></p>
+      <div id="tbRecent" class="chips" hidden></div>
+      <div class="row pair">
+        <div><label for="tbBranch">Branch to test</label><select id="tbBranch"><option value="">Choose the folder first</option></select></div>
+        <div><label for="tbBase">Compare with</label><select id="tbBase"><option value="">Choose the folder first</option></select></div>
+      </div>
+      <label for="tbEnv">Settings file <span class="hint">Optional. Empty: dummy test settings, and a temporary database for MongoDB. Never production.</span></label>
+      <div class="code-row folder-row">
+        <input id="tbEnv" autocomplete="off" spellcheck="false" placeholder="Empty: dummy test settings">
+        <button type="button" class="ghost" data-browse-file="tb">Browse…</button>
+      </div>
+      <details class="more"><summary>Start settings</summary>
+        <div class="row pair">
+          <div><label for="tbScript">Start script <span class="hint">Empty: dev, then start</span></label><input id="tbScript" autocomplete="off" spellcheck="false" placeholder="auto"></div>
+          <div><label for="tbPort">Port <span class="hint">Empty: chosen for you</span></label><input id="tbPort" inputmode="numeric" autocomplete="off" placeholder="auto"></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="card side-card" data-side="tf" aria-labelledby="h-tf">
+      <div class="card-head"><span class="num" id="tfNum" aria-hidden="true">2</span><h2 id="h-tf">Frontend</h2></div>
+      <p class="muted small shared-intro">The part of your app people use in the browser.</p>
+      <label for="tfFolder">Frontend folder</label>
+      <div class="code-row folder-row">
+        <input id="tfFolder" autocomplete="off" spellcheck="false" placeholder="D:\Projects\my-frontend">
+        <button type="button" class="ghost" data-browse="tf">Browse…</button>
+      </div>
+      <p id="tfInfo" class="muted" role="status"></p>
+      <div id="tfRecent" class="chips" hidden></div>
+      <div class="row pair">
+        <div><label for="tfBranch">Branch to test</label><select id="tfBranch"><option value="">Choose the folder first</option></select></div>
+        <div><label for="tfBase">Compare with</label><select id="tfBase"><option value="">Choose the folder first</option></select></div>
+      </div>
+      <label for="tfEnv">Settings file <span class="hint">Optional. The backend address is always set for you.</span></label>
+      <div class="code-row folder-row">
+        <input id="tfEnv" autocomplete="off" spellcheck="false" placeholder="Empty: dummy test settings">
+        <button type="button" class="ghost" data-browse-file="tf">Browse…</button>
+      </div>
+      <details class="more"><summary>Start settings</summary>
+        <div class="row pair">
+          <div><label for="tfScript">Start script <span class="hint">Empty: dev, then start</span></label><input id="tfScript" autocomplete="off" spellcheck="false" placeholder="auto"></div>
+          <div><label for="tfPort">Port <span class="hint">Empty: chosen for you</span></label><input id="tfPort" inputmode="numeric" autocomplete="off" placeholder="auto"></div>
+        </div>
+        <label for="tfApiVar">Setting for the backend address <span class="hint">Empty: found for you, for example VITE_API_URL</span></label>
+        <input id="tfApiVar" autocomplete="off" spellcheck="false" placeholder="auto">
+      </details>
+    </section>
+
+
+    <section class="card shared-card" aria-labelledby="h-tshared" data-step="Sign-in">
+      <div class="card-head"><span class="num" aria-hidden="true">3</span><h2 id="h-tshared">Sign-in for the browser test</h2></div>
+      <p class="muted small shared-intro">Used by every tab: fill it in once.</p>
+      <div class="shared-group">
+      <div class="shared-slot" data-slot="account" data-kind="together"></div></div>
+    </section>
+
+    <section class="card shared-card" id="sec-textras" aria-labelledby="h-sec-textras">
+      <div class="card-head"><span class="num" aria-hidden="true">4</span><h2 id="h-sec-textras">Checks and extras <span class="opt">(optional)</span></h2></div>
+      <p class="muted small shared-intro">Everything here can stay as it is. Used by every tab.</p>
+      <div class="shared-group">
+      <div class="shared-slot" data-slot="what" data-kind="together"></div></div>
+      <div class="shared-group">
+      <div class="shared-slot" data-slot="safety" data-kind="together"></div></div>
+      <div class="shared-group">
+      <label class="option"><input id="tcFetch" type="checkbox" checked>
+        <span><b>Get the latest pushed code first</b><span>git fetch in both folders: download only.</span></span></label>
+      <div class="shared-slot" data-slot="checks" data-kind="together"></div></div>
+      <div class="shared-group">
+      <div class="shared-slot" data-slot="doc" data-kind="together"></div></div>
+    </section>
+  </form>
+
+  <aside class="side">
+  <section class="card ready" aria-labelledby="h-ready">
+    <div class="ready-head"><h2 id="h-ready">Before you start</h2><span id="readySum" class="tag"></span></div>
+    <ol id="readyList" class="ready-list"></ol>
+  <div class="runbar">
+    <form id="code-form" class="notice" hidden>
+      <label for="code" id="code-label">The site is asking for a code</label>
+      <p id="code-reason" class="muted"></p>
+      <div class="code-row">
+        <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="32" required placeholder="123456">
+        <button id="code-submit" type="submit">Send code</button>
+      </div>
+    </form>
+    <div class="runbar-row">
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <span class="keys"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+      <button id="stop" type="button" class="ghost danger" hidden>Stop and get the report</button>
+      <button id="start" type="submit" form="scan-form">Start scan</button>
+    </div>
+  </div>
+  </section>
+
+  </aside>
+
+  <!-- under the form, in the wide column: the result of the run and the earlier runs -->
+  <section class="card below" id="paneResult" aria-labelledby="h-result">
+    <div class="pane-head"><h2 id="h-result">Result</h2><p class="muted">What the test is doing while it runs, and the bugs it found when it ends.</p></div>
+    <div id="runDock"></div>
+    <div id="result" class="muted empty-result">
+      <div class="empty-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M7.8 10.6l1.9 1.9 3.4-3.6"/></svg></div>
+      <p><b>Nothing has run yet.</b> Start a test and this view opens by itself: first what the test is doing, then the bugs with screenshots.</p>
+      <ul class="get-list"><li>Bug list as an Excel sheet</li><li>Report as a Word document</li><li>Screenshots of bugs found in the browser</li></ul>
+      <button type="button" data-go-new>Start a new test</button>
+    </div>
+  </section>
+
+  <section class="card below" id="paneHistory" aria-labelledby="h-history">
+    <div class="pane-head"><h2 id="h-history">Previous runs</h2><p class="muted">Every test you ran. Open one to see its bugs again, or download its Excel and Word files.</p></div>
+    <div class="hist-tools" hidden>
+      <input id="histFind" type="search" placeholder="Search by site, date or person" aria-label="Search previous runs">
+      <div class="hist-only" id="histOnly" role="group" aria-label="Show"><button type="button" data-only="all" aria-pressed="true">All</button><button type="button" data-only="ok" aria-pressed="false">Finished</button><button type="button" data-only="failed" aria-pressed="false">Failed or stopped</button></div>
+    </div>
+    <p class="muted" id="histNone" hidden>No run matches.</p>
+    <div id="history" class="muted">No earlier runs found on this computer.</div>
+  </section>
+  </main>
+
+  </div>
+
+  <button type="button" class="help-open" id="helpOpen" aria-expanded="false" aria-controls="helpPanel" title="Not sure what to fill in or what to test? Ask the AI"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5M12 16.4h.01"/></svg><span>Ask the AI</span></button>
+  <aside id="helpPanel" class="help" role="dialog" aria-labelledby="helpTitle" hidden>
+    <div class="help-head">
+      <b id="helpTitle">Ask the AI</b>
+      <button type="button" class="linkbtn" id="helpNew">Start again</button>
+      <button type="button" class="icon-btn" id="helpClose" aria-label="Close the help chat" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="helpLog" class="help-log" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>
+    <div id="helpChips" class="help-chips"></div>
+    <div id="helpPics" class="help-pics"></div>
+    <form id="helpForm" class="help-form">
+      <input type="file" id="helpFile" class="visually-hidden" accept="image/png,image/jpeg,image/webp,image/gif" multiple tabindex="-1">
+      <button type="button" class="icon-btn" id="helpAttach" aria-label="Add a picture (a screenshot of the problem)" title="Add a picture: a screenshot of the problem. You can also paste one (Ctrl + V) or drop it here."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg></button>
+      <textarea id="helpText" rows="2" maxlength="2000" aria-label="Your message" placeholder="Ask, or paste a screenshot of the problem (Ctrl + V)"></textarea>
+      <button type="submit" id="helpSend">Send</button>
+    </form>
+    <p class="help-note">Your messages, pictures you add and what is filled in on this page are sent to the AI. Passwords and codes never are: do not type them here, and do not send a picture that shows one.</p>
+  </aside>
+  <script src="/validate.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/views.js" defer></script>
+</body>
+</html>
