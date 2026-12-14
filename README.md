@@ -267,4 +267,5 @@ What happens:
 
 Time limits: `BACKEND_START_TIMEOUT_MS` (3 minutes) and `FRONTEND_START_TIMEOUT_MS` (4 minutes). Node.js projects only; the browser test needs the AI key in `.env`.
 #   u n i v e r s a l T e s t i n g  
+ #   u n i v e r s a l T e s t i n g  
  
