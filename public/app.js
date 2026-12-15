@@ -2325,19 +2325,32 @@ document.querySelector("#reqMake").addEventListener("click", async () => {
     paintDocResult("done");
     paintReady();
   } catch (error) {
-    if (error.name === "AbortError") { paintDocResult(readStore("qa-doc", null)?.requirements?.length ? "done" : "none"); note.textContent = `Reading was stopped after ${durationText(Date.now() - began)}. No steps were made.`; }
+    if (error.name === "AbortError" && window.__qaDocQuiet) { /* stopped by "Remove" or by a newly chosen file: they say what happened */ }
+    else if (error.name === "AbortError") { paintDocResult(readStore("qa-doc", null)?.requirements?.length ? "done" : "none"); note.textContent = `Reading was stopped after ${durationText(Date.now() - began)}. No steps were made.`; }
     else paintDocResult("error", { message: `${error.message} (stopped after ${durationText(Date.now() - began)})` });
   } finally {
     window.__qaDocStop = null;
+    window.__qaDocQuiet = false;
     button.disabled = false;
     button.textContent = "Plan again";
+    if (!input.files?.length) { button.hidden = true; button.textContent = "Read it again"; } // removed while it was read
+    if (window.__qaDocNext) { window.__qaDocNext = false; setTimeout(() => button.click(), 0); } // a file chosen while reading
   }
 });
+// Stops a reading that is going on, without a message of its own. True when one was going on.
+function stopDocQuietly() {
+  if (!window.__qaDocStop) return false;
+  window.__qaDocQuiet = true;
+  window.__qaDocStop();
+  return true;
+}
 document.querySelector("#reqClear").addEventListener("click", () => {
+  window.__qaDocNext = false;
+  const wasReading = stopDocQuietly();
   writeStore("qa-doc", null);
   window.__qaDocExtra = "";
   window.qaRequirements = null; // the steps stay, without the requirement list
-  document.querySelector("#reqNote").textContent = "The document was removed: no test uses it now.";
+  document.querySelector("#reqNote").textContent = wasReading ? "Reading was stopped and the document was removed: no test uses it now." : "The document was removed: no test uses it now.";
   paintDocResult("none");
   document.querySelector(".doc-picker.has-file")?.classList.remove("has-file");
   for (const list of document.querySelectorAll(".drop-files")) { list.hidden = true; list.innerHTML = ""; }
@@ -2369,6 +2382,7 @@ for (const picker of document.querySelectorAll(".doc-picker")) {
       }).join("");
     }
     make.hidden = false; // "Read it again", for after the document was changed
+    if (make.id === "reqMake" && stopDocQuietly()) { window.__qaDocNext = true; return; } // read as soon as the old reading has stopped
     make.click();
   });
   for (const type of ["dragenter", "dragover"]) picker.addEventListener(type, event => { event.preventDefault(); picker.classList.add("over"); });
