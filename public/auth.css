@@ -87,6 +87,9 @@ h3.group{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:upp
 .service-name{flex:1;min-width:0}
 .service-head h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .service-line{margin:2px 0 0;color:var(--muted);font-size:.88rem;display:flex;gap:4px 14px;flex-wrap:wrap;overflow-wrap:anywhere}
+.limitline{margin:4px 0 0;color:var(--muted);font-size:.84rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.limitline b{font-weight:600;color:var(--ink)}
+.limitline.low,.limitline.low b{color:var(--warn)}
 .keydots{font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em;color:var(--ink)}
 .service-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 button.small{padding:6px 12px;min-height:36px;font-size:.9rem}

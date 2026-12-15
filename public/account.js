@@ -111,6 +111,53 @@ function note(id, text, kind = "good") {
   if (node) say(node, text, kind);
 }
 
+// ---- how much of each key's limit is left ----
+let limits = {};
+const num = n => Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
+const WHAT = { tokens: "tokens", "input-tokens": "tokens read", "output-tokens": "tokens written", requests: "questions", "project-tokens": "project tokens", "tokens-minute": "tokens this minute", "tokens-month": "tokens this month", minute: "tokens this minute", month: "tokens this month" };
+function waitText(seconds) {
+  if (seconds == null) return "";
+  if (seconds < 60) return Math.max(1, Math.round(seconds)) + " s";
+  if (seconds < 3600) return Math.round(seconds / 60) + " min";
+  if (seconds < 172800) return Math.round(seconds / 3600) + " h";
+  return Math.round(seconds / 86400) + " days";
+}
+function agoText(at) {
+  const s = (Date.now() - at) / 1000;
+  return s < 60 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : s < 86400 ? Math.round(s / 3600) + " h ago" : "on " + new Date(at).toLocaleDateString();
+}
+// One line, e.g. "Limit left: 5,812 of 6,000 tokens (full again in 7 s) · 998 of 1,000 questions · seen 2 min ago".
+function limitText(l) {
+  if (!l) return "";
+  if (l.kind === "none" || l.kind === "unlimited") return l.note || "";
+  const parts = [];
+  if (l.credits && l.credits.remaining != null) parts.push(l.credits.limit != null
+    ? num(l.credits.remaining) + " of " + num(l.credits.limit) + " " + (l.credits.unit || "credits") + (l.credits.reset ? " (" + l.credits.reset + ")" : "")
+    : num(l.credits.remaining) + " " + (l.credits.unit || "credits") + " balance");
+  if (l.credits && l.credits.remaining == null) parts.push("no spending limit set" + (l.credits.used != null ? " (" + num(l.credits.used) + " credits used)" : ""));
+  if (l.freeRequests) parts.push(num(l.freeRequests.remaining) + " of " + num(l.freeRequests.limit) + " free questions today");
+  for (const i of l.items || []) {
+    const left = i.limit != null ? num(i.remaining) + " of " + num(i.limit) : num(i.remaining);
+    const reset = waitText(i.resetSeconds);
+    parts.push(left + " " + (WHAT[i.what] || i.what.replace(/-/g, " ")) + (reset && i.limit != null && i.remaining < i.limit ? " (full again in " + reset + ")" : ""));
+  }
+  if (!parts.length) return "";
+  return parts.join(" · ") + " · " + (l.kind === "live" ? "checked " : "seen ") + agoText(l.at);
+}
+function paintLimits() {
+  for (const node of document.querySelectorAll(".service [data-limit]")) {
+    const text = limitText(limits[node.closest(".service").dataset.id]);
+    node.hidden = !text;
+    node.querySelector("span").textContent = text;
+    const low = (limits[node.closest(".service").dataset.id]?.items || []).some(i => i.limit && i.remaining / i.limit < 0.1);
+    node.classList.toggle("low", low);
+  }
+}
+async function loadLimits() {
+  try { limits = (await call("GET", "/api/me/limits")).limits || {}; } catch { return; }
+  paintLimits();
+}
+
 function card(p, k, chosen) {
   const isOpen = open.has(p.id);
   const usable = k && !k.unreadable;
@@ -124,7 +171,9 @@ function card(p, k, chosen) {
     + '<span class="mark" style="--h:' + (HUES[p.id] ?? 220) + '" aria-hidden="true">' + esc(p.label.replace(/[^A-Za-z]/g, "").charAt(0).toUpperCase()) + "</span>"
     + '<div class="service-name"><h3>' + esc(p.label)
     + (chosen ? ' <span class="tag good">In use for my tests</span>' : usable ? ' <span class="tag off">Saved</span>' : k ? ' <span class="tag bad">Needs saving again</span>' : "")
-    + '</h3><p class="service-line">' + line + "</p></div>"
+    + '</h3><p class="service-line">' + line + "</p>"
+    + (usable ? '<p class="limitline" data-limit hidden><b>Limit left:</b> <span></span></p>' : "")
+    + "</div>"
     + '<div class="service-acts">'
     + (usable && !chosen ? '<button type="button" class="ghost small" data-do="choose">Use for my tests</button>' : "")
     + (usable ? '<button type="button" class="ghost small" data-do="test">Test</button>' : "")
@@ -179,6 +228,7 @@ function paintKeys() {
     });
     QAV.field($("modelx-" + p.id), QAV.all(QAV.required("Type the model name, or choose one from the list."), QAV.model));
   }
+  paintLimits();
 }
 
 // Choosing "Other" in the Model list shows a box to type the name in.
@@ -227,10 +277,12 @@ $("services").addEventListener("click", async event => {
       open.delete(id);
       notes[id] = check?.warning ? { text: "Saved. " + check.warning, kind: "warn" } : { text: noKey ? "Ollama is running and switched on. Press Test to see how fast it answers." : typed ? "The key was accepted by " + label + " and saved." : "Saved.", kind: "good" };
       paintKeys();
+      loadLimits();
     } else if (button.dataset.do === "test") {
       note(id, noKey ? "Asking Ollama one small question. The first answer can take a minute…" : "Asking the AI one small question…", "warn");
       await call("POST", "/api/me/keys/" + id + "/test");
       note(id, noKey ? "Ollama answered." : "The key works.");
+      loadLimits(); // the answer said how much is left
     } else if (button.dataset.do === "choose") {
       account = await call("PUT", "/api/me/provider", { provider: id });
       notes[id] = { text: "Your tests now run on " + label + ".", kind: "good" };
@@ -342,6 +394,7 @@ call("GET", "/api/me").then(data => {
   account = data;
   paintProfile(data.user);
   paintKeys();
+  loadLimits();
   QATop.fill(data.user);
   if (!location.hash && !data.ai.keys.length) showTab("keys", false); // nothing can be tested without a key, so start there
   openSavedModels();

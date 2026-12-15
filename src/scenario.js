@@ -25,6 +25,18 @@ function watchNetwork(page) {
   };
 }
 const clean = text => String(text || "").replace(/\u001b\[\d+m/g, "").replace(/\s+/g, " ").trim();
+// Text compared the way a person reads it: case, spacing and curly quotes do not matter.
+const plain = text => String(text || "").toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, " ").trim();
+const shows = (seen, text) => Boolean(plain(text)) && seen.includes(plain(text));
+// What the page shows now: its visible text and the values in its fields. "" when it cannot be read.
+async function pageText(page, fields = true) {
+  if (!page || page.isClosed()) return "";
+  return plain(await page.evaluate(fields => [document.body?.innerText || "",
+    ...[...document.querySelectorAll("input:not([type=password]):not([type=hidden]), textarea")].map(el => el.value),
+    ...[...document.querySelectorAll("select")].map(el => el.selectedOptions?.[0]?.textContent || "")].slice(0, fields ? undefined : 1).join("\n"), fields).catch(() => ""));
+}
+// The texts the tester put in double quotes in the expected result: "Order saved", "Status: Active".
+const quotedTexts = expected => [...String(expected || "").matchAll(/["\u201c]([^"\u201c\u201d]{2,120})["\u201d]/g)].map(m => m[1].trim()).filter(Boolean).slice(0, 5);
 
 // Words that are normally never clicked. In a scenario the tester may name one of these in the step itself
 // ("choose the action Send email"), and only then is a control with that word allowed for that step.
@@ -87,6 +99,16 @@ export async function runScenario(ctx) {
     let openedTab = false;
     let waited = 0;
     let rounds = 0;
+    const quoted = quotedTexts(step.expected);
+    // A step that only checks (it asks to click, fill or open nothing) and names the exact texts to see: when they are
+    // all on the page, it passed. No AI question is needed for that.
+    if (quoted.length && !DOES_SOMETHING.test(step.action) && page) {
+      const seen = await pageText(page);
+      if (seen && quoted.every(t => shows(seen, t))) {
+        outcome = { status: "passed", actual: `The page shows ${quoted.map(t => `"${t}"`).join(", ")}, as expected. Checked on the page itself, without asking the AI.`, highlight: quoted };
+        log(`Scenario step ${n}: the expected text is on the page; passed without asking the AI.`);
+      }
+    }
     while (!outcome) {
       if (hooks.stopRequested?.()) { outcome = { status: "blocked", actual: "You stopped the test while this step was being carried out.", highlight: [] }; break; }
       if (rounds >= ROUNDS) {
@@ -96,6 +118,7 @@ export async function runScenario(ctx) {
       }
       rounds++;
       const inventory = await inventoryPage(page);
+      const shownBefore = quoted.length ? await pageText(page, false) : ""; // the visible text before this round's actions
       const canWait = waited < base.waitSeconds;
       const plan = await planScenarioStep({
         scenario, index, earlier: results, remembered, attempts, allowMutations, testDataTag, user: step.user,
@@ -116,6 +139,37 @@ export async function runScenario(ctx) {
           pushedBack.add(problem);
           attempts.push({ failed: "verdict given too early", reason: problem });
           log(`Scenario step ${n}: the AI said "passed" before doing the step; it was asked to carry it out first.`);
+          continue;
+        }
+      }
+      // Proof: a "passed" must quote text that is really on the page. Asked once to quote it; insisting without proof
+      // gives "not verified" instead of a pass nobody can see.
+      if (plan.status === "passed" && page && !page.isClosed()) {
+        const seen = await pageText(page);
+        const proof = (plan.highlight || []).filter(t => shows(seen, t));
+        if (seen && !proof.length) {
+          const why = plan.highlight?.length
+            ? `None of the texts you gave as proof (${plan.highlight.map(t => `"${t}"`).join(", ")}) is on the page now. Put in "highlight" the exact text the page shows that proves the expected result, or give another verdict.`
+            : 'You said "passed" without proof. Put in "highlight" the exact text the page shows that proves the expected result.';
+          if (!pushedBack.has("proof")) {
+            pushedBack.add("proof");
+            attempts.push({ failed: "verdict without proof on the page", reason: why });
+            log(`Scenario step ${n}: the AI said "passed", but its proof is not on the page; it was asked to show it.`);
+            continue;
+          }
+          outcome = { status: "blocked", actual: `Not verified: the AI said this step passed, but the text it gave as proof is not on the page. What it said: ${clean(plan.actual).slice(0, 900)}`, highlight: [] };
+          log(`Scenario step ${n}: not verified (the proof the AI gave is not on the page).`);
+          break;
+        }
+        if (proof.length) plan.highlight = proof; // only marks that are really there
+      }
+      // A "failed" before anything was tried in this step is a guess, not a result: asked once to carry the step out.
+      if (plan.status === "failed" && DOES_SOMETHING.test(step.action) && !attempts.some(x => x.did || x.failed)) {
+        const problem = `You said "failed", but nothing has been tried in this step yet. Carry out "${clean(step.action).slice(0, 120)}" first (the control may have a slightly different name, or sit in a menu), then judge from what the page shows.`;
+        if (!pushedBack.has(problem)) {
+          pushedBack.add(problem);
+          attempts.push({ failed: "verdict given too early", reason: problem });
+          log(`Scenario step ${n}: the AI said "failed" before trying the step; it was asked to carry it out first.`);
           continue;
         }
       }
@@ -181,8 +235,19 @@ export async function runScenario(ctx) {
           break; // the page is not what the AI expected: let it look again
         }
       }
+      // The step's own expected texts: when all are there after the actions and at least one is new, it passed.
+      // Only the visible text counts here (a value just typed into a field is no proof), and only after a click or a
+      // page change: typing alone saves nothing.
+      const committed = plan.actions.some(a => ["click", "navigate", "search"].includes(a.type));
+      if (allRan && !outcome && committed && quoted.length && shownBefore && !page.isClosed()) {
+        const now = await pageText(page, false);
+        if (now && quoted.every(t => shows(now, t)) && quoted.some(t => !shownBefore.includes(plain(t)))) {
+          outcome = { status: "passed", actual: `After ${clean(attempts.filter(a => a.did).map(a => a.did).slice(-3).join("; ")).slice(0, 300) || "the actions"}, the page shows ${quoted.map(t => `"${t}"`).join(", ")}, as expected.`, highlight: quoted };
+          log(`Scenario step ${n}: the expected text appeared after the actions; passed without another AI turn.`);
+        }
+      }
       // The AI said which texts appear only when the step worked: if they are there now (and were not before), it passed.
-      if (allRan && plan.passWhenShown?.length && !page.isClosed()) {
+      if (allRan && !outcome && plan.passWhenShown?.length && !page.isClosed()) {
         const before = String(inventory.text || "").toLowerCase();
         const fresh = plan.passWhenShown.filter(t => !before.includes(t.toLowerCase()));
         if (fresh.length === plan.passWhenShown.length) {

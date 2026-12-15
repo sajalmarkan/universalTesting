@@ -141,6 +141,8 @@ function linkify(text) {
 let runStarted = 0;
 let clock = null;
 // "4 min 12 s", "1 h 3 min", "9 s".
+// 12,345 tokens → "12.3k"; a million and more → "1.2M".
+const tokenText = n => n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
 function durationText(ms) {
   const s = Math.max(0, Math.round(ms / 1000));
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
@@ -200,6 +202,16 @@ function requirementsTable(s) {
     <div class="scroll"><table class="results"><thead><tr><th>ID</th><th>Requirement</th><th>Result</th><th>Why</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
+// After a run: how much of each AI key's limit was left at its last answer ("5.8k Groq tokens left of 6k").
+function limitTiles(usage) {
+  return Object.values(usage?.limits || {}).map(l => {
+    const i = (l.items || []).find(x => /token/.test(x.what)) || (l.items || [])[0];
+    if (!i) return "";
+    const what = /token/.test(i.what) ? "tokens" : "questions";
+    const low = i.limit && i.remaining / i.limit < 0.1;
+    return tile(tokenText(i.remaining), `${l.label} ${what} left${i.limit ? " of " + tokenText(i.limit) : ""}`, low ? "warn" : "");
+  }).filter(Boolean);
+}
 function tile(value, label, tone = "") {
   return '<div class="tile ' + tone + '"><b>' + escapeHtml(value) + "</b><span>" + escapeHtml(label) + "</span></div>";
 }
@@ -342,6 +354,8 @@ function renderReview(r, past = "") {
     tiles.unshift(tile(`${counted.filter(okItem).length} of ${counted.length}`, "requirements met", counted.every(okItem) ? "good" : "bad"));
   }
   if (r.durationMs) tiles.push(tile(durationText(r.durationMs), "time taken"));
+  if (r.aiUsage?.questions) tiles.push(tile(tokenText(r.aiUsage.input + r.aiUsage.output), `AI tokens · ${r.aiUsage.questions} questions`));
+  tiles.push(...limitTiles(r.aiUsage));
   const summary = total
     ? `${total} finding${total === 1 ? "" : "s"} in ${escapeHtml(r.what)}: ${["Critical", "High", "Medium", "Low"].filter(s => c[s]).map(s => c[s] + " " + s).join(", ")}.`
     : `No problems were found in ${escapeHtml(r.what)} by the checks that ran.`;
@@ -393,6 +407,8 @@ function renderResult(r, past = "") {
     if (checks.length) tiles.push(tile(checks.filter(c => c.result === "mismatch").length, "data mismatches", checks.some(c => c.result === "mismatch") ? "bad" : "good"));
   }
   if (r.durationMs) tiles.push(tile(durationText(r.durationMs), "time taken"));
+  if (r.aiUsage?.questions) tiles.push(tile(tokenText(r.aiUsage.input + r.aiUsage.output), `AI tokens · ${r.aiUsage.questions} questions`));
+  tiles.push(...limitTiles(r.aiUsage));
   resultNode.className = "";
   resultNode.innerHTML = `
     ${past ? `<p class="notice">Showing the earlier run from ${escapeHtml(past)}.</p>` : ""}

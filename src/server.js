@@ -8,7 +8,7 @@ import { z } from "zod";
 import { runScan } from "./runner.js";
 import { validateTarget } from "./safety.js";
 import { parseTotp } from "./auth.js";
-import { aiConfig, withAi, withStop, askAi, PROVIDERS, NO_KEY, keyHint, keyShapeProblem, checkKeyWithService, listModels, NO_KEY_VALUE, splitScenarioText, planFromRequirements, listRequirements, assistTester } from "./ai-planner.js";
+import { aiConfig, withAi, withStop, withUsage, newUsage, askAi, PROVIDERS, NO_KEY, keyHint, keyShapeProblem, checkKeyWithService, listModels, limitsOf, NO_KEY_VALUE, splitScenarioText, planFromRequirements, listRequirements, assistTester } from "./ai-planner.js";
 import * as db from "./db.js";
 import nodemailer from "nodemailer";
 import { userFolder } from "./storage.js";
@@ -416,6 +416,14 @@ app.post("/api/me/keys/:provider/test", async (req, res) => {
   }
 });
 
+// How much of each saved key's limit is left: { limits: { gemini: { kind, items, at, credits, note }, … } }.
+app.get("/api/me/limits", async (req, res) => {
+  const { services } = await db.aiSettingsOf(req.user.id);
+  const ids = Object.keys(services).filter(id => PROVIDERS[id] && services[id]?.key && !notForYou(req, id));
+  const found = await Promise.all(ids.map(id => limitsOf(id, services[id].key).catch(() => ({ kind: "none", note: "Could not be checked just now." }))));
+  res.json({ limits: Object.fromEntries(ids.map((id, i) => [id, found[i]])) });
+});
+
 app.put("/api/me/provider", async (req, res) => {
   const parsed = z.object({ provider: providerId.optional(), otherKeys: z.boolean().optional() }).strict().safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Unknown AI service." });
@@ -787,7 +795,10 @@ app.post("/api/scans", async (req, res) => {
   const input = { ...parsed.data };
   res.status(202).json({ id, status: "started", message: `Scan started. Poll /api/scans/${id} for status.` });
   try {
-    const result = await runScan(input, hooks);
+    const usage = newUsage();
+    const result = await withUsage(usage, () => runScan(input, hooks));
+    if (usage.questions) result.aiUsage = usage;
+    if (usage.questions) console.log(`[ai] ${scan.id || ""} ${usage.questions} questions, ${usage.input} tokens read, ${usage.output} written`);
     result.durationMs = Date.now() - scan.startedMs;
     // How the run was set up, so it can be loaded into the form again. No password, code or authenticator key.
     result.settings = {
@@ -865,7 +876,10 @@ app.post("/api/reviews", serverComputerOnly, async (req, res) => {
     if (scan.log.length > 200) scan.log.splice(0, scan.log.length - 200);
   };
   try {
-    const review = await runReview(parsed.data, { onStatus, shouldStop: () => scan.stop, log: text => console.log(`[review] ${text}`) });
+    const usage = newUsage();
+    const review = await withUsage(usage, () => runReview(parsed.data, { onStatus, shouldStop: () => scan.stop, log: text => console.log(`[review] ${text}`) }));
+    if (usage.questions) review.aiUsage = usage;
+    if (usage.questions) console.log(`[ai] ${scan.id || ""} ${usage.questions} questions, ${usage.input} tokens read, ${usage.output} written`);
     review.startedAt = scan.startedAt;
     review.finishedAt = stamp();
     review.durationMs = Date.now() - scan.startedMs;
@@ -1005,7 +1019,10 @@ app.post("/api/together", serverComputerOnly, async (req, res) => {
     })
   };
   try {
-    const result = await runTogether(input, hooks);
+    const usage = newUsage();
+    const result = await withUsage(usage, () => runTogether(input, hooks));
+    if (usage.questions) result.aiUsage = usage;
+    if (usage.questions) console.log(`[ai] ${scan.id || ""} ${usage.questions} questions, ${usage.input} tokens read, ${usage.output} written`);
     result.startedAt = scan.startedAt;
     result.finishedAt = stamp();
     result.durationMs = Date.now() - scan.startedMs;
